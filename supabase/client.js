@@ -8,8 +8,9 @@
         : null;
 
     async function check(result) {
-        if (result.error) throw result.error;
-        return result.data;
+        const response = await result;
+        if (response.error) throw response.error;
+        return response.data;
     }
 
     window.TalalaBackend = Object.freeze({
