@@ -590,7 +590,12 @@ async function initialize() {
     document.querySelectorAll('.dashboard-tab').forEach((button) => {
         const permission = panelPermissions[button.dataset.panel];
         button.hidden = permission === 'owner' ? profile.role !== 'owner' : !can(permission);
-        button.addEventListener('click', () => setPanel(button.dataset.panel));
+        button.onclick = null;
+        button.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setPanel(button.dataset.panel);
+        });
     });
     const firstTab = document.querySelector('.dashboard-tab:not([hidden])');
     if (firstTab) setPanel(firstTab.dataset.panel);
