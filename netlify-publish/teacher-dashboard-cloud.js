@@ -88,7 +88,8 @@ function processStepsSummary(steps = []) {
 }
 
 function setPanel(panelName) {
-    if (!canAccessPanel(panelName)) return;
+    const panel = document.querySelector(`#panel-${CSS.escape(panelName)}`);
+    if (!panel || !canAccessPanel(panelName)) return;
     document.querySelectorAll('.dashboard-tab').forEach((button) => {
         const active = button.dataset.panel === panelName;
         button.classList.toggle('active', active);
@@ -463,7 +464,7 @@ async function initialize() {
     document.querySelectorAll('.dashboard-tab').forEach((button) => {
         const permission = panelPermissions[button.dataset.panel];
         button.hidden = permission === 'owner' ? profile.role !== 'owner' : !can(permission);
-        button.addEventListener('click', () => setPanel(button.dataset.panel));
+        button.onclick = () => setPanel(button.dataset.panel);
     });
     const firstTab = document.querySelector('.dashboard-tab:not([hidden])');
     if (firstTab) setPanel(firstTab.dataset.panel);

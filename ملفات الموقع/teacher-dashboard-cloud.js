@@ -21,27 +21,27 @@ const permissionLabels = {
     analytics: 'ط§ظ„طھط­ظ„ظٹظ„ط§طھ',
     questions: 'ط¥ط¯ط§ط±ط© ط§ظ„ط£ط³ط¦ظ„ط©',
     interventions: 'ط§ظ„طھط¯ط®ظ„ ظˆط§ظ„ط´ط±ط­',
-    support: 'ط§ظ„ط¯ط¹ظ… ظˆط§ظ„ظ…ط³ط§ظ†ط¯ط©',
-    manage_teachers: 'ط¥ط¯ط§ط±ط© ط§ظ„ظ…ط¹ظ„ظ…ظٹظ†'
+    support: 'ط§ظ„ط¯ط¹ ظˆط§ظ„ط³ط§ظ†ط¯ط©',
+    manage_teachers: 'ط¥ط¯ط§ط±ط© ط§ظ„ط¹ظ„ظٹظ†'
 };
 
 let profile;
 const gradeNames = [
     'ط§ظ„ط£ظˆظ„ ط§ظ„ط§ط¨طھط¯ط§ط¦ظٹ', 'ط§ظ„ط«ط§ظ†ظٹ ط§ظ„ط§ط¨طھط¯ط§ط¦ظٹ', 'ط§ظ„ط«ط§ظ„ط« ط§ظ„ط§ط¨طھط¯ط§ط¦ظٹ',
-    'ط§ظ„ط±ط§ط¨ط¹ ط§ظ„ط§ط¨طھط¯ط§ط¦ظٹ', 'ط§ظ„ط®ط§ظ…ط³ ط§ظ„ط§ط¨طھط¯ط§ط¦ظٹ', 'ط§ظ„ط³ط§ط¯ط³ ط§ظ„ط§ط¨طھط¯ط§ط¦ظٹ',
-    'ط§ظ„ط£ظˆظ„ ط§ظ„ظ…طھظˆط³ط·', 'ط§ظ„ط«ط§ظ†ظٹ ط§ظ„ظ…طھظˆط³ط·', 'ط§ظ„ط«ط§ظ„ط« ط§ظ„ظ…طھظˆط³ط·'
+    'ط§ظ„ط±ط§ط¨ط¹ ط§ظ„ط§ط¨طھط¯ط§ط¦ظٹ', 'ط§ظ„ط®ط§ط³ ط§ظ„ط§ط¨طھط¯ط§ط¦ظٹ', 'ط§ظ„ط³ط§ط¯ط³ ط§ظ„ط§ط¨طھط¯ط§ط¦ظٹ',
+    'ط§ظ„ط£ظˆظ„ ط§ظ„طھظˆط³ط·', 'ط§ظ„ط«ط§ظ†ظٹ ط§ظ„طھظˆط³ط·', 'ط§ظ„ط«ط§ظ„ط« ط§ظ„طھظˆط³ط·'
 ];
 let questions = structuredClone(data.questions);
 let interventions = data.skills.map((skill) => ({
     skill: skill.id,
     title: skill.name,
-    content: `طھط¯ط±ظٹط¨ ظ…ظ‚طھط±ط­ ط¹ظ„ظ‰ ظ…ظ‡ط§ط±ط© ${skill.name}: ط§ظ‚ط±ط£ ط§ظ„ظ†طµ ط¨طھظ…ط¹ظ†طŒ ظˆط­ط¯ط¯ ط§ظ„ط£ط¯ظ„ط©طŒ ظˆط¯ظˆظ‘ظ† ط§ظ„ظ…ط¹ظ†ظ‰ ظ‚ط¨ظ„ ط§ط®طھظٹط§ط± ط§ظ„ط¥ط¬ط§ط¨ط©.`,
-    source: 'ظ…ظ†طµط© ط·ظ„ط§ظ‚ط©'
+    content: `طھط¯ط±ظٹط¨ ظ‚طھط±ط­ ط¹ظ„ظ‰ ظ‡ط§ط±ط© ${skill.name}: ط§ظ‚ط±ط£ ط§ظ„ظ†طµ ط¨طھط¹ظ†طŒ ظˆط­ط¯ط¯ ط§ظ„ط£ط¯ظ„ط©طŒ ظˆط¯ظˆظ‘ظ† ط§ظ„ط¹ظ†ظ‰ ظ‚ط¨ظ„ ط§ط®طھظٹط§ط± ط§ظ„ط¥ط¬ط§ط¨ط©.`,
+    source: 'ظ†طµط© ط·ظ„ط§ظ‚ط©'
 }));
 let reports = [];
 let tickets = [];
 let teachers = [];
-let settings = { name: 'ظ…ظ†طµط© ط·ظ„ط§ظ‚ط©', school: '', format: 'pdf', language: 'ar', showDetails: true, allowSupport: true };
+let settings = { name: 'ظ†طµط© ط·ظ„ط§ظ‚ط©', school: '', format: 'pdf', language: 'ar', showDetails: true, allowSupport: true };
 let editingQuestion = null;
 
 function showStatus(message, isError = false) {
@@ -53,7 +53,7 @@ function rowsOrEmpty(value, label) {
     if (Array.isArray(value)) return value;
     const error = new TypeError(`The backend returned an invalid list for ${label}.`);
     console.error(error);
-    showStatus(`طھط¹ط°ط± طھط­ظ…ظٹظ„ ظ‚ط§ط¦ظ…ط© ${label}ط› طھظ… ط¹ط±ط¶ ط¨ظ‚ظٹط© ظ„ظˆط­ط© ط§ظ„ظ…ط¹ظ„ظ….`, true);
+    showStatus(`طھط¹ط°ط± طھط­ظٹظ„ ظ‚ط§ط¦ط© ${label}ط› طھ ط¹ط±ط¶ ط¨ظ‚ظٹط© ظ„ظˆط­ط© ط§ظ„ط¹ظ„.`, true);
     return [];
 }
 
@@ -63,7 +63,7 @@ function validRows(value, label) {
     if (valid.length !== rows.length) {
         const error = new TypeError(`The backend returned invalid entries for ${label}.`);
         console.error(error);
-        showStatus(`طھط­طھظˆظٹ ظ‚ط§ط¦ظ…ط© ${label} ط¹ظ„ظ‰ ط¨ظٹط§ظ†ط§طھ ط؛ظٹط± طµط§ظ„ط­ط©ط› طھظ… طھط¬ط§ظˆط² ط§ظ„ط¹ظ†ط§طµط± ط§ظ„طھط§ظ„ظپط©.`, true);
+        showStatus(`طھط­طھظˆظٹ ظ‚ط§ط¦ط© ${label} ط¹ظ„ظ‰ ط¨ظٹط§ظ†ط§طھ ط؛ظٹط± طµط§ظ„ط­ط©ط› طھ طھط¬ط§ظˆط² ط§ظ„ط¹ظ†ط§طµط± ط§ظ„طھط§ظ„ظپط©.`, true);
     }
     return valid;
 }
@@ -88,7 +88,8 @@ function processStepsSummary(steps = []) {
 }
 
 function setPanel(panelName) {
-    if (!canAccessPanel(panelName)) return;
+    const panel = document.querySelector(`#panel-${CSS.escape(panelName)}`);
+    if (!panel || !canAccessPanel(panelName)) return;
     document.querySelectorAll('.dashboard-tab').forEach((button) => {
         const active = button.dataset.panel === panelName;
         button.classList.toggle('active', active);
@@ -115,28 +116,28 @@ function normalizeInterventionContent(value) {
     if (!value || !Array.isArray(value.rows)) return null;
 
     const skillIds = new Map([
-        ['ط§ظ„ظپظ‡ظ… ط§ظ„ط­ط±ظپظٹ', 'literal'],
-        ['ط§ظ„ظپظ‡ظ… ط§ظ„ط§ط³طھط¯ظ„ط§ظ„ظٹ', 'inferential'],
-        ['ط§ظ„ظ…ط¹ظ†ظ‰ ط§ظ„ط³ظٹط§ظ‚ظٹ', 'vocab'],
-        ['ط§ظ„ظ…ظپط±ط¯ط§طھ', 'vocab'],
+        ['ط§ظ„ظپظ‡ ط§ظ„ط­ط±ظپظٹ', 'literal'],
+        ['ط§ظ„ظپظ‡ ط§ظ„ط§ط³طھط¯ظ„ط§ظ„ظٹ', 'inferential'],
+        ['ط§ظ„ط¹ظ†ظ‰ ط§ظ„ط³ظٹط§ظ‚ظٹ', 'vocab'],
+        ['ط§ظ„ظپط±ط¯ط§طھ', 'vocab'],
         ['ط¨ظ†ظٹط© ط§ظ„ظ†طµ', 'structure'],
         ['ط§ظ„طھظپظƒظٹط± ط§ظ„ظ†ط§ظ‚ط¯', 'critical']
     ]);
 
     const normalized = value.rows.map((row, index) => {
         if (!row || typeof row !== 'object' || Array.isArray(row)) return null;
-        const skillLabel = String(row['ط§ظ„ظ…ظ‡ط§ط±ط©'] || '').trim();
+        const skillLabel = String(row['ط§ظ„ظ‡ط§ط±ط©'] || '').trim();
         const skill = [...skillIds.entries()].find(([label]) => skillLabel.includes(label))?.[1]
             || data.skills[index]?.id
             || 'literal';
-        const title = String(row['ط§ظ„ظ‚ط³ظ…'] || row['ط§ظ„ظ…ظ‡ط§ط±ط©'] || '').trim();
-        const content = String(row['ط§ظ„طھظˆط¶ظٹط­'] || row['ط§ظ„ظ…ط­طھظˆظ‰'] || '').trim();
+        const title = String(row['ط§ظ„ظ‚ط³'] || row['ط§ظ„ظ‡ط§ط±ط©'] || '').trim();
+        const content = String(row['ط§ظ„طھظˆط¶ظٹط­'] || row['ط§ظ„ط­طھظˆظ‰'] || '').trim();
         if (!title || !content) return null;
         return {
             skill,
             title,
             content,
-            source: String(row['ط§ظ„طµظپط­ط©'] || 'ظ…ط­طھظˆظ‰ ط§ظ„ظ…ظ†طµط©').trim()
+            source: String(row['ط§ظ„طµظپط­ط©'] || 'ط­طھظˆظ‰ ط§ظ„ظ†طµط©').trim()
         };
     }).filter(Boolean);
 
@@ -148,10 +149,10 @@ function normalizeQuestionContent(value) {
 
     const result = { diagnostic: [], intervention: [], final: [] };
     const skillIds = [
-        ['ط§ظ„ظپظ‡ظ… ط§ظ„ط­ط±ظپظٹ', 'literal'],
-        ['ط§ظ„ظپظ‡ظ… ط§ظ„ط§ط³طھط¯ظ„ط§ظ„ظٹ', 'inferential'],
-        ['ط§ظ„ظ…ط¹ظ†ظ‰ ط§ظ„ط³ظٹط§ظ‚ظٹ', 'vocab'],
-        ['ط§ظ„ظ…ظپط±ط¯ط§طھ', 'vocab'],
+        ['ط§ظ„ظپظ‡ ط§ظ„ط­ط±ظپظٹ', 'literal'],
+        ['ط§ظ„ظپظ‡ ط§ظ„ط§ط³طھط¯ظ„ط§ظ„ظٹ', 'inferential'],
+        ['ط§ظ„ط¹ظ†ظ‰ ط§ظ„ط³ظٹط§ظ‚ظٹ', 'vocab'],
+        ['ط§ظ„ظپط±ط¯ط§طھ', 'vocab'],
         ['ط¨ظ†ظٹط© ط§ظ„ظ†طµ', 'structure'],
         ['ط§ظ„طھظپظƒظٹط± ط§ظ„ظ†ط§ظ‚ط¯', 'critical']
     ];
@@ -160,24 +161,24 @@ function normalizeQuestionContent(value) {
         if (!row || typeof row !== 'object' || Array.isArray(row)) return;
         if (String(row['ط§ظ„ظ†ظˆط¹'] || '').trim() !== 'ط³ط¤ط§ظ„') return;
 
-        const text = String(row['ط§ظ„ظ…ط­طھظˆظ‰'] || '').trim();
+        const text = String(row['ط§ظ„ط­طھظˆظ‰'] || '').trim();
         const choices = ['ط§ظ„ط®ظٹط§ط± 1', 'ط§ظ„ط®ظٹط§ط± 2', 'ط§ظ„ط®ظٹط§ط± 3', 'ط§ظ„ط®ظٹط§ط± 4']
             .map((key) => String(row[key] || '').trim())
             .filter(Boolean);
         if (!text || choices.length !== 4) return;
 
-        const skillLabel = String(row['ط§ظ„ظ…ظ‡ط§ط±ط©'] || '').trim();
+        const skillLabel = String(row['ط§ظ„ظ‡ط§ط±ط©'] || '').trim();
         const skill = skillIds.find(([label]) => skillLabel.includes(label))?.[1]
             || 'literal';
-        const answer = Number.parseInt(String(row['ط±ظ‚ظ… ط§ظ„ط¥ط¬ط§ط¨ط© (0-3)'] || '0'), 10);
+        const answer = Number.parseInt(String(row['ط±ظ‚ ط§ظ„ط¥ط¬ط§ط¨ط© (0-3)'] || '0'), 10);
         if (!Number.isInteger(answer) || answer < 0 || answer > 3) return;
 
-        const difficultyValue = Number.parseInt(String(row['ظ…ط³طھظˆظ‰ ط§ظ„طµط¹ظˆط¨ط©'] || '1'), 10);
+        const difficultyValue = Number.parseInt(String(row['ط³طھظˆظ‰ ط§ظ„طµط¹ظˆط¨ط©'] || '1'), 10);
         const difficulty = Number.isInteger(difficultyValue) && difficultyValue >= 1 && difficultyValue <= 3
             ? difficultyValue
             : 1;
-        const section = String(row['ط§ظ„ظ‚ط³ظ…'] || '').trim();
-        const stage = section.includes('ظ†ظ‡ط§ط¦ظٹ') || section.includes('ط´ط§ظ…ظ„') || section.includes('ط¥ط¹ط§ط¯ط©')
+        const section = String(row['ط§ظ„ظ‚ط³'] || '').trim();
+        const stage = section.includes('ظ†ظ‡ط§ط¦ظٹ') || section.includes('ط´ط§ظ„') || section.includes('ط¥ط¹ط§ط¯ط©')
             ? 'final'
             : section.includes('طھط¯ط®ظ„') || section.includes('طھط·ط¨ظٹظ‚')
                 ? 'intervention'
@@ -213,7 +214,7 @@ async function loadContentOrDefault(key, fallback, isValid = (value) => value !=
     if (saved !== null) {
         const error = new TypeError(`The backend returned invalid content for ${key}.`);
         console.error(error);
-        showStatus(`طھط¹ط°ط± طھط­ظ…ظٹظ„ ظ…ط­طھظˆظ‰ ${key} ط§ظ„ظ…ط­ظپظˆط¸ط› ط§ط³طھظڈط®ط¯ظ…طھ ط§ظ„ط¨ظٹط§ظ†ط§طھ ط§ظ„ط§ظپطھط±ط§ط¶ظٹط© ظ…ط¤ظ‚طھظ‹ط§.`, true);
+        showStatus(`طھط¹ط°ط± طھط­ظٹظ„ ط­طھظˆظ‰ ${key} ط§ظ„ط­ظپظˆط¸ط› ط§ط³طھظڈط®ط¯طھ ط§ظ„ط¨ظٹط§ظ†ط§طھ ط§ظ„ط§ظپطھط±ط§ط¶ظٹط© ط¤ظ‚طھظ‹ط§.`, true);
         return fallback;
     }
     if (profile.role === 'owner') await backend.saveContent(key, fallback);
@@ -234,20 +235,20 @@ function renderReports() {
                 <td>${escapeHtml(report.student_name)}</td><td>${escapeHtml(report.grade)}</td>
                 <td>${report.attempts}</td><td>${Number.isFinite(report.percent) ? `${report.percent}%` : 'â€”'}</td>
                 <td>${report.in_progress
-                    ? `ظ‚ظٹط¯ ط§ظ„طھظ†ظپظٹط° â€¢ ${escapeHtml(report.stage_label)} (${report.progress_percent}%)${report.total_questions ? ` â€¢ ط§ظ„ط³ط¤ط§ظ„ ${report.current_question} ظ…ظ† ${report.total_questions}` : ''}`
+                    ? `ظ‚ظٹط¯ ط§ظ„طھظ†ظپظٹط° â€¢ ${escapeHtml(report.stage_label)} (${report.progress_percent}%)${report.total_questions ? ` â€¢ ط§ظ„ط³ط¤ط§ظ„ ${report.current_question} ظ† ${report.total_questions}` : ''}`
                     : escapeHtml(report.progress)}</td>
                 <td>${escapeHtml(formatTrainingDuration(report.trained_seconds))}</td><td>${escapeHtml(report.date)}</td>
                 <td class="report-actions-cell">
-                    <button type="button" class="secondary-button" data-preview-report="${escapeHtml(report.id || report.session_id)}">ظ…ط¹ط§ظٹظ†ط© ظˆط·ط¨ط§ط¹ط©</button>
+                    <button type="button" class="secondary-button" data-preview-report="${escapeHtml(report.id || report.session_id)}">ط¹ط§ظٹظ†ط© ظˆط·ط¨ط§ط¹ط©</button>
                     ${report.id ? `<button type="button" class="danger-button" data-delete-report="${escapeHtml(report.id)}">ط­ط°ظپ ط§ظ„ظ†طھط§ط¦ط¬</button>` : ''}
                 </td>
             </tr>`).join('')
-        : '<tr><td colspan="8" class="empty-state">ظ„ط§ طھظˆط¬ط¯ ظ†طھط§ط¦ط¬ ظ…ط·ط§ط¨ظ‚ط©.</td></tr>';
+        : '<tr><td colspan="8" class="empty-state">ظ„ط§ طھظˆط¬ط¯ ظ†طھط§ط¦ط¬ ط·ط§ط¨ظ‚ط©.</td></tr>';
 }
 
 function formatTrainingDuration(seconds) {
     const safeSeconds = Math.max(0, Number(seconds) || 0);
-    if (safeSeconds < 60) return safeSeconds ? 'ط£ظ‚ظ„ ظ…ظ† ط¯ظ‚ظٹظ‚ط©' : 'ط؛ظٹط± ظ…ط³ط¬ظ„ط©';
+    if (safeSeconds < 60) return safeSeconds ? 'ط£ظ‚ظ„ ظ† ط¯ظ‚ظٹظ‚ط©' : 'ط؛ظٹط± ط³ط¬ظ„ط©';
     const minutes = Math.floor(safeSeconds / 60);
     const hours = Math.floor(minutes / 60);
     const remainingMinutes = minutes % 60;
@@ -269,7 +270,7 @@ function latestSkillResults(attempt) {
 function buildSkillSnapshot(attempt) {
     const results = latestSkillResults(attempt);
     return results.map((item) => ({
-        name: item.name || item.skill || 'ظ…ظ‡ط§ط±ط©',
+        name: item.name || item.skill || 'ظ‡ط§ط±ط©',
         percent: Math.min(100, Math.max(0, Number(item.percent) || 0))
     }));
 }
@@ -280,7 +281,7 @@ async function loadStudentReports() {
         backend.loadStudentProgress()
     ]);
     const attempts = validRows(attemptsResult, 'ظ†طھط§ط¦ط¬ ط§ظ„ط·ظ„ط§ط¨');
-    const progressEntries = validRows(progressEntriesResult, 'طھظ‚ط¯ظ… ط§ظ„ط·ظ„ط§ط¨');
+    const progressEntries = validRows(progressEntriesResult, 'طھظ‚ط¯ ط§ظ„ط·ظ„ط§ط¨');
     const grouped = new Map();
     attempts.forEach((attempt) => {
         const key = `${attempt.student_name}\u0000${attempt.grade}`;
@@ -298,7 +299,7 @@ async function loadStudentReports() {
                 process_steps: Array.isArray(attempt.process_steps) ? attempt.process_steps : [],
                 trained_seconds: Number(attempt.duration_seconds) || 0,
                 current_stage: 'completed',
-                stage_label: 'ط§ظƒطھظ…ظ„ ط§ظ„ط§ط®طھط¨ط§ط±',
+                stage_label: 'ط§ظƒطھظ„ ط§ظ„ط§ط®طھط¨ط§ط±',
                 progress_percent: 100,
                 current_question: 0,
                 total_questions: 0,
@@ -372,17 +373,17 @@ function renderAnalytics(summary = null) {
     const totalAttempts = summary?.total_attempts
         ?? completedReports.reduce((sum, report) => sum + report.attempts, 0);
     document.querySelector('#analytics-metrics').innerHTML = `
-        <article class="metric-card"><strong>${studentCount}</strong><span>ط¹ط¯ط¯ ط§ظ„ظ…ط®طھط¨ط±ظٹظ†</span></article>
-        <article class="metric-card"><strong>${average}%</strong><span>ط§ظ„ظ…طھظˆط³ط· ط§ظ„ط¹ط§ظ…</span></article>
-        <article class="metric-card"><strong>${highest}%</strong><span>ط£ط¹ظ„ظ‰ ظ…ط³طھظˆظ‰ ط¥طھظ‚ط§ظ†</span></article>
-        <article class="metric-card"><strong>${totalAttempts}</strong><span>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظ…ط­ط§ظˆظ„ط§طھ</span></article>`;
+        <article class="metric-card"><strong>${studentCount}</strong><span>ط¹ط¯ط¯ ط§ظ„ط®طھط¨ط±ظٹظ†</span></article>
+        <article class="metric-card"><strong>${average}%</strong><span>ط§ظ„طھظˆط³ط· ط§ظ„ط¹ط§</span></article>
+        <article class="metric-card"><strong>${highest}%</strong><span>ط£ط¹ظ„ظ‰ ط³طھظˆظ‰ ط¥طھظ‚ط§ظ†</span></article>
+        <article class="metric-card"><strong>${totalAttempts}</strong><span>ط¥ط¬ط§ظ„ظٹ ط§ظ„ط­ط§ظˆظ„ط§طھ</span></article>`;
     document.querySelector('#progress-chart').innerHTML = studentCount
-        ? chartMarkup([['ط§ظ„طھط´ط®ظٹطµظٹ', diagnosticAverage], ['ط§ظ„ط´ط§ظ…ظ„', average]], '%')
-        : '<p class="empty-state">ط³طھط¸ظ‡ط± ط§ظ„ظ…ظ‚ط§ط±ظ†ط© ط¨ط¹ط¯ ط¥ظƒظ…ط§ظ„ ط£ظˆظ„ ط§ط®طھط¨ط§ط±.</p>';
+        ? chartMarkup([['ط§ظ„طھط´ط®ظٹطµظٹ', diagnosticAverage], ['ط§ظ„ط´ط§ظ„', average]], '%')
+        : '<p class="empty-state">ط³طھط¸ظ‡ط± ط§ظ„ظ‚ط§ط±ظ†ط© ط¨ط¹ط¯ ط¥ظƒط§ظ„ ط£ظˆظ„ ط§ط®طھط¨ط§ط±.</p>';
     const weakSkills = Array.isArray(summary?.weak_skills)
-        ? validRows(summary.weak_skills, 'طھط­ظ„ظٹظ„ ط§ظ„ظ…ظ‡ط§ط±ط§طھ').map(({ skill, count }) => [skill, count])
+        ? validRows(summary.weak_skills, 'طھط­ظ„ظٹظ„ ط§ظ„ظ‡ط§ط±ط§طھ').map(({ skill, count }) => [skill, count])
         : (() => {
-            if (summary?.weak_skills != null) validRows(summary.weak_skills, 'طھط­ظ„ظٹظ„ ط§ظ„ظ…ظ‡ط§ط±ط§طھ');
+            if (summary?.weak_skills != null) validRows(summary.weak_skills, 'طھط­ظ„ظٹظ„ ط§ظ„ظ‡ط§ط±ط§طھ');
             const frequency = {};
             completedReports.forEach((report) => (Array.isArray(report.weak_skills) ? report.weak_skills : []).forEach((skill) => {
                 frequency[skill] = (frequency[skill] || 0) + 1;
@@ -391,7 +392,7 @@ function renderAnalytics(summary = null) {
         })();
     document.querySelector('#skills-chart').innerHTML = weakSkills.length
         ? chartMarkup(weakSkills, ' ط·ط§ظ„ط¨/ط©')
-        : '<p class="empty-state">ظ„ط§ طھظˆط¬ط¯ ظ…ظ‡ط§ط±ط§طھ طھط­طھط§ط¬ ط¥ظ„ظ‰ ط¯ط¹ظ… ظ…ط³ط¬ظ„ط© ط¨ط¹ط¯.</p>';
+        : '<p class="empty-state">ظ„ط§ طھظˆط¬ط¯ ظ‡ط§ط±ط§طھ طھط­طھط§ط¬ ط¥ظ„ظ‰ ط¯ط¹ ط³ط¬ظ„ط© ط¨ط¹ط¯.</p>';
 }
 
 function chartMarkup(items, suffix) {
@@ -420,7 +421,7 @@ function renderQuestions() {
             </div></div><ol>${question.choices.map((choice, number) => `
                 <li>${number === question.answer ? '<strong>ط§ظ„ط¥ط¬ط§ط¨ط© ط§ظ„طµط­ظٹط­ط©: ' : ''}${escapeHtml(choice)}${number === question.answer ? '</strong>' : ''}</li>`).join('')}
             </ol></article>`;
-    }).join('') : '<p class="empty-state">ظ„ط§ طھظˆط¬ط¯ ط£ط³ط¦ظ„ط© ظ…ط·ط§ط¨ظ‚ط©.</p>';
+    }).join('') : '<p class="empty-state">ظ„ط§ طھظˆط¬ط¯ ط£ط³ط¦ظ„ط© ط·ط§ط¨ظ‚ط©.</p>';
 }
 
 function openQuestionEditor(index = null) {
@@ -445,7 +446,7 @@ function openQuestionEditor(index = null) {
 async function saveQuestions() {
     await backend.saveContent('questions', questions);
     renderQuestions();
-    showStatus('طھظ… ط­ظپط¸ ط¨ظ†ظƒ ط§ظ„ط£ط³ط¦ظ„ط© ط§ظ„ظ…ط´طھط±ظƒ.');
+    showStatus('طھ ط­ظپط¸ ط¨ظ†ظƒ ط§ظ„ط£ط³ط¦ظ„ط© ط§ظ„ط´طھط±ظƒ.');
 }
 
 function renderInterventions() {
@@ -462,29 +463,29 @@ function renderSupport() {
                 <div class="meta-row"><span class="meta-tag">${escapeHtml(ticket.request_type)}</span>
                 <span class="meta-tag">TL-${escapeHtml(String(ticket.ticket_number ?? ticket.ticket_code).padStart(5, '0'))}</span></div></div>
                 <select class="status-select" data-support-status>
-                    ${['ط¨ط§ظ†طھط¸ط§ط± ط§ظ„ط±ط¯', 'ظ‚ظٹط¯ ط§ظ„ظ…ط¹ط§ظ„ط¬ط©', 'طھظ… ط§ظ„ط±ط¯'].map((status) =>
+                    ${['ط¨ط§ظ†طھط¸ط§ط± ط§ظ„ط±ط¯', 'ظ‚ظٹط¯ ط§ظ„ط¹ط§ظ„ط¬ط©', 'طھ ط§ظ„ط±ط¯'].map((status) =>
                         `<option${ticket.status === status ? ' selected' : ''}>${status}</option>`).join('')}
                 </select>
             </div>
             <p><strong>${escapeHtml(ticket.subject)}</strong></p><p>${escapeHtml(ticket.details)}</p>
-            <textarea class="reply-area" data-support-reply placeholder="ط±ط¯ ط§ظ„ط¯ط¹ظ…">${escapeHtml(ticket.reply)}</textarea>
+            <textarea class="reply-area" data-support-reply placeholder="ط±ط¯ ط§ظ„ط¯ط¹">${escapeHtml(ticket.reply)}</textarea>
             <div class="card-actions"><button type="button" class="primary-button" data-save-support>إرسال الرد</button>
             <button type="button" class="danger-button" data-delete-support>ط­ط°ظپ</button></div>
-        </article>`).join('') : '<p class="empty-state">ظ„ط§ طھظˆط¬ط¯ ط·ظ„ط¨ط§طھ ط¯ط¹ظ….</p>';
+        </article>`).join('') : '<p class="empty-state">ظ„ط§ طھظˆط¬ط¯ ط·ظ„ط¨ط§طھ ط¯ط¹.</p>';
 }
 
 function renderTeachers() {
     document.querySelector('#teacher-list').innerHTML = teachers.length ? teachers
         .filter((teacher) => teacher.role !== 'owner')
         .map((teacher) => `<article class="data-card" data-teacher-card="${escapeHtml(teacher.id)}">
-            <strong>${escapeHtml(teacher.display_name || (teacher.role === 'school_manager' ? 'ظ…ط¯ظٹط±/ط© ظ…ط¯ط±ط³ط©' : 'ظ…ط¹ظ„ظ…/ط©'))}</strong>
+            <strong>${escapeHtml(teacher.display_name || (teacher.role === 'school_manager' ? 'ط¯ظٹط±/ط© ط¯ط±ط³ط©' : 'ط¹ظ„/ط©'))}</strong>
             <p>${escapeHtml(teacher.email)}</p>
             ${profile.role === 'owner' ? `<label>ط§ظ„ط¯ظˆط±<select data-edit-role>
-                <option value="teacher"${teacher.role === 'teacher' ? ' selected' : ''}>ظ…ط¹ظ„ظ…/ط©</option>
-                <option value="school_manager"${teacher.role === 'school_manager' ? ' selected' : ''}>ظ…ط¯ظٹط±/ط© ظ…ط¯ط±ط³ط©</option>
-            </select></label>` : `<p>ط§ظ„ط¯ظˆط±: ${teacher.role === 'school_manager' ? 'ظ…ط¯ظٹط±/ط© ظ…ط¯ط±ط³ط©' : 'ظ…ط¹ظ„ظ…/ط©'}</p>`}
-            <p>ط§ظ„ظ…ط¯ط±ط³ط©: ${escapeHtml(teacher.school_name || 'ط؛ظٹط± ظ…ط­ط¯ط¯ط©')}</p>
-            <p>ط§ظ„طµظپظˆظپ: ${escapeHtml((Array.isArray(teacher.assigned_grades) ? teacher.assigned_grades : []).join('طŒ ') || 'ط؛ظٹط± ظ…ط­ط¯ط¯ط©')}</p>
+                <option value="teacher"${teacher.role === 'teacher' ? ' selected' : ''}>ط¹ظ„/ط©</option>
+                <option value="school_manager"${teacher.role === 'school_manager' ? ' selected' : ''}>ط¯ظٹط±/ط© ط¯ط±ط³ط©</option>
+            </select></label>` : `<p>ط§ظ„ط¯ظˆط±: ${teacher.role === 'school_manager' ? 'ط¯ظٹط±/ط© ط¯ط±ط³ط©' : 'ط¹ظ„/ط©'}</p>`}
+            <p>ط§ظ„ط¯ط±ط³ط©: ${escapeHtml(teacher.school_name || 'ط؛ظٹط± ط­ط¯ط¯ط©')}</p>
+            <p>ط§ظ„طµظپظˆظپ: ${escapeHtml((Array.isArray(teacher.assigned_grades) ? teacher.assigned_grades : []).join('طŒ ') || 'ط؛ظٹط± ط­ط¯ط¯ط©')}</p>
             <div class="meta-row"><span class="meta-tag">${
                 !teacher.invitation_accepted ? 'ط¨ط§ظ†طھط¸ط§ط± ظ‚ط¨ظˆظ„ ط§ظ„ط¯ط¹ظˆط©'
                     : teacher.active ? 'ظ†ط´ط·' : 'ط؛ظٹط± ظ†ط´ط·'
@@ -493,10 +494,10 @@ function renderTeachers() {
                 .filter((permission) => profile.role === 'owner' || (Array.isArray(profile.permissions) && profile.permissions.includes(permission) && permission !== 'manage_teachers'))
                 .map((permission) => `<label${permission === 'manage_teachers' && teacher.role !== 'school_manager' ? ' class="hidden" style="display:none"' : ''}><input type="checkbox" data-edit-permission value="${permission}" ${Array.isArray(teacher.permissions) && teacher.permissions.includes(permission) ? 'checked' : ''} ${permission === 'manage_teachers' ? profile.role === 'owner' ? '' : 'disabled' : profile.role === 'owner' || teacher.role === 'teacher' ? '' : 'disabled'}>${permissionLabels[permission]}</label>`).join(''))}</div>
             <fieldset class="grade-checkboxes" data-edit-grades ${profile.role === 'owner' || teacher.role === 'teacher' ? '' : 'disabled'}>
-                <legend>ط§ظ„طµظپظˆظپ ط§ظ„ظ…ط³ظ†ط¯ط©</legend>
+                <legend>ط§ظ„طµظپظˆظپ ط§ظ„ط³ظ†ط¯ط©</legend>
                 ${gradeNames.map((grade) => `<label><input type="checkbox" value="${escapeHtml(grade)}" ${(Array.isArray(teacher.assigned_grades) ? teacher.assigned_grades : []).includes(grade) ? 'checked' : ''}> ${escapeHtml(grade)}</label>`).join('')}
             </fieldset>
-            ${profile.role === 'owner' ? `<label>ط§ظ„ظ…ط¯ط±ط³ط©<input type="text" data-edit-school value="${escapeHtml(teacher.school_name || '')}"></label>` : ''}
+            ${profile.role === 'owner' ? `<label>ط§ظ„ط¯ط±ط³ط©<input type="text" data-edit-school value="${escapeHtml(teacher.school_name || '')}"></label>` : ''}
             <button type="button" class="primary-button" data-save-teacher="${escapeHtml(teacher.id)}" ${profile.role === 'owner' || teacher.role === 'teacher' ? '' : 'disabled'}>ط­ظپط¸ ط§ظ„طµظ„ط§ط­ظٹط§طھ ظˆط§ظ„ط¥ط³ظ†ط§ط¯</button>
             <button type="button" class="secondary-button" data-toggle-teacher="${teacher.id}" data-active="${teacher.active}" ${teacher.invitation_accepted && (profile.role === 'owner' || teacher.role === 'teacher') ? '' : 'disabled'}>
                 ${!teacher.invitation_accepted ? 'ط¨ط§ظ†طھط¸ط§ط± ظ‚ط¨ظˆظ„ ط§ظ„ط¯ط¹ظˆط©' : teacher.active ? 'ط¥ظٹظ‚ط§ظپ ط§ظ„ط­ط³ط§ط¨' : 'طھظپط¹ظٹظ„ ط§ظ„ط­ط³ط§ط¨'}
@@ -504,7 +505,7 @@ function renderTeachers() {
             ${profile.role === 'owner' || (profile.permissions?.includes('manage_teachers') && teacher.role === 'teacher') ? `<button type="button" class="danger-button" data-delete-teacher="${escapeHtml(teacher.id)}">ط­ط°ظپ ط§ظ„ط­ط³ط§ط¨</button>` : ''}
             ${teacher.invitation_accepted ? `<button type="button" class="secondary-button" data-reset-teacher-password="${escapeHtml(teacher.id)}">إرسال رابط إعادة تعيين كلمة المرور</button>` : ''}
             </article>`).join('')
-        : '<p class="empty-state">ظ„ط§ طھظˆط¬ط¯ ط­ط³ط§ط¨ط§طھ ظ…ط¹ظ„ظ…ظٹظ†.</p>';
+        : '<p class="empty-state">ظ„ط§ طھظˆط¬ط¯ ط­ط³ط§ط¨ط§طھ ط¹ظ„ظٹظ†.</p>';
 }
 
 function updateTeacherInvitationForm() {
@@ -549,7 +550,7 @@ async function initialize() {
         profile = await backend.getProfile();
     } catch (error) {
         console.error('Unable to verify the teacher profile.', error);
-        showStatus(`طھط¹ط°ط± ط§ظ„طھط­ظ‚ظ‚ ظ…ظ† طµظ„ط§ط­ظٹط§طھ ط§ظ„ط­ط³ط§ط¨: ${error.message}`, true);
+        showStatus(`طھط¹ط°ط± ط§ظ„طھط­ظ‚ظ‚ ظ† طµظ„ط§ط­ظٹط§طھ ط§ظ„ط­ط³ط§ط¨: ${error.message}`, true);
         const { error: signOutError } = await backend.requireClient().auth.signOut();
         if (signOutError) console.error('Unable to sign out an unverified account.', signOutError);
         window.location.replace('teacher-login.html');
@@ -573,7 +574,7 @@ async function initialize() {
     }
 
     document.querySelector('#dashboard-account').textContent =
-        `ظ…ط±ط­ط¨ظ‹ط§ ${profile.display_name || profile.email}`;
+        `ط±ط­ط¨ظ‹ط§ ${profile.display_name || profile.email}`;
     document.querySelector('#account-name').value = profile.display_name || '';
     document.querySelector('#account-username').value = profile.email;
     document.querySelector('#account-email').value = profile.email;
@@ -632,11 +633,11 @@ async function initialize() {
     }
 
     if (can('support')) {
-        tickets = validRows(await backend.loadTickets(), 'ط·ظ„ط¨ط§طھ ط§ظ„ط¯ط¹ظ…');
+        tickets = validRows(await backend.loadTickets(), 'ط·ظ„ط¨ط§طھ ط§ظ„ط¯ط¹');
         renderSupport();
     }
     if (can('manage_teachers')) {
-        teachers = validRows(await backend.loadTeachers(), 'ط­ط³ط§ط¨ط§طھ ط§ظ„ظ…ط¹ظ„ظ…ظٹظ†');
+        teachers = validRows(await backend.loadTeachers(), 'ط­ط³ط§ط¨ط§طھ ط§ظ„ط¹ظ„ظٹظ†');
         renderTeachers();
     }
 }
@@ -666,41 +667,41 @@ document.querySelector('#student-report-list').addEventListener('click', (event)
     const trainingDuration = formatTrainingDuration(report.trained_seconds);
     const stageProgress = report.in_progress
         ? `${report.progress_percent}%${report.total_questions
-            ? ` â€” ط§ظ„ط³ط¤ط§ظ„ ${report.current_question} ظ…ظ† ${report.total_questions}`
+            ? ` â€” ط§ظ„ط³ط¤ط§ظ„ ${report.current_question} ظ† ${report.total_questions}`
             : ''}`
-        : 'ط§ظƒطھظ…ظ„ ط§ظ„ط§ط®طھط¨ط§ط±';
+        : 'ط§ظƒطھظ„ ط§ظ„ط§ط®طھط¨ط§ط±';
     document.querySelector('#report-preview-content').innerHTML = `
         <header class="report-preview__identity">
-            <p class="report-preview__eyebrow">ظ…ظ†طµط© ط·ظ„ط§ظ‚ط© â€¢ طھظ‚ط±ظٹط± ط§ظ„ظ‚ط±ط§ط،ط©</p>
+            <p class="report-preview__eyebrow">ظ†طµط© ط·ظ„ط§ظ‚ط© â€¢ طھظ‚ط±ظٹط± ط§ظ„ظ‚ط±ط§ط،ط©</p>
             <h3>${escapeHtml(report.student_name)}</h3>
-            <p>${escapeHtml(report.grade)} <span aria-hidden="true">â€¢</span> طھط§ط±ظٹط® ط¢ط®ط± ظ…ط­ط§ظˆظ„ط©: ${escapeHtml(report.date)}</p>
+            <p>${escapeHtml(report.grade)} <span aria-hidden="true">â€¢</span> طھط§ط±ظٹط® ط¢ط®ط± ط­ط§ظˆظ„ط©: ${escapeHtml(report.date)}</p>
         </header>
-        <section class="report-preview__metrics" aria-label="ظ…ظ„ط®طµ ط§ظ„ظ†طھظٹط¬ط©">
-            <article><span>ط¹ط¯ط¯ ط§ظ„ظ…ط­ط§ظˆظ„ط§طھ</span><strong>${Number(report.attempts) || 0}</strong></article>
-            <article><span>ط¢ط®ط± ظ†طھظٹط¬ط© ظ…ظƒطھظ…ظ„ط©</span><strong>${Number.isFinite(report.percent) ? `${finalPercent}%` : 'ظ„ط§ طھظˆط¬ط¯ ط¨ط¹ط¯'}</strong></article>
-            <article><span>ظ…ط¯ط© ط§ظ„طھط¯ط±ظٹط¨</span><strong>${escapeHtml(trainingDuration)}</strong></article>
-            <article><span>ط­ط§ظ„ط© ط§ظ„ظ…ط­ط§ظˆظ„ط©</span><strong>${report.in_progress ? 'ظ‚ظٹط¯ ط§ظ„طھظ†ظپظٹط°' : 'ظ…ظƒطھظ…ظ„ط©'}</strong></article>
+        <section class="report-preview__metrics" aria-label="ظ„ط®طµ ط§ظ„ظ†طھظٹط¬ط©">
+            <article><span>ط¹ط¯ط¯ ط§ظ„ط­ط§ظˆظ„ط§طھ</span><strong>${Number(report.attempts) || 0}</strong></article>
+            <article><span>ط¢ط®ط± ظ†طھظٹط¬ط© ظƒطھظ„ط©</span><strong>${Number.isFinite(report.percent) ? `${finalPercent}%` : 'ظ„ط§ طھظˆط¬ط¯ ط¨ط¹ط¯'}</strong></article>
+            <article><span>ط¯ط© ط§ظ„طھط¯ط±ظٹط¨</span><strong>${escapeHtml(trainingDuration)}</strong></article>
+            <article><span>ط­ط§ظ„ط© ط§ظ„ط­ط§ظˆظ„ط©</span><strong>${report.in_progress ? 'ظ‚ظٹط¯ ط§ظ„طھظ†ظپظٹط°' : 'ظƒطھظ„ط©'}</strong></article>
         </section>
-        <section class="report-preview__progress" aria-label="طھظ‚ط¯ظ… ط§ظ„ط·ط§ظ„ط¨/ط©">
-            <h4>ط§ظ„طھظ‚ط¯ظ… ظˆط§ظ„ظ…ط±ط­ظ„ط© ط§ظ„ط­ط§ظ„ظٹط©</h4>
-            <p><strong>ط¢ط®ط± ظ…ط±ط­ظ„ط©:</strong> ${escapeHtml(report.stage_label || 'ط؛ظٹط± ظ…ط³ط¬ظ„ط©')}</p>
-            <p><strong>ط§ظ„طھظ‚ط¯ظ… ظپظٹ ط§ظ„ظ…ط±ط­ظ„ط©:</strong> ${escapeHtml(stageProgress)}</p>
-            <p><strong>ظ…ط¯ط© ط§ظ„طھط¯ط±ظٹط¨ ط§ظ„ظ†ط´ط·:</strong> ${escapeHtml(trainingDuration)}</p>
-            <div class="report-score__track" role="img" aria-label="ط§ظ„طھظ‚ط¯ظ… ظپظٹ ط§ظ„ظ…ط±ط­ظ„ط© ${report.in_progress ? report.progress_percent : 100}%"><i style="width:${report.in_progress ? report.progress_percent : 100}%"></i></div>
+        <section class="report-preview__progress" aria-label="طھظ‚ط¯ ط§ظ„ط·ط§ظ„ط¨/ط©">
+            <h4>ط§ظ„طھظ‚ط¯ ظˆط§ظ„ط±ط­ظ„ط© ط§ظ„ط­ط§ظ„ظٹط©</h4>
+            <p><strong>ط¢ط®ط± ط±ط­ظ„ط©:</strong> ${escapeHtml(report.stage_label || 'ط؛ظٹط± ط³ط¬ظ„ط©')}</p>
+            <p><strong>ط§ظ„طھظ‚ط¯ ظپظٹ ط§ظ„ط±ط­ظ„ط©:</strong> ${escapeHtml(stageProgress)}</p>
+            <p><strong>ط¯ط© ط§ظ„طھط¯ط±ظٹط¨ ط§ظ„ظ†ط´ط·:</strong> ${escapeHtml(trainingDuration)}</p>
+            <div class="report-score__track" role="img" aria-label="ط§ظ„طھظ‚ط¯ ظپظٹ ط§ظ„ط±ط­ظ„ط© ${report.in_progress ? report.progress_percent : 100}%"><i style="width:${report.in_progress ? report.progress_percent : 100}%"></i></div>
         </section>
         ${report.in_progress ? '' : `<section class="report-preview__chart" aria-labelledby="report-chart-title">
-            <h4 id="report-chart-title">ظ…ظ‚ط§ط±ظ†ط© ظ†طھظٹط¬ط© ط§ظ„طھط´ط®ظٹطµ ظˆط§ظ„ط§ط®طھط¨ط§ط± ط§ظ„ط´ط§ظ…ظ„</h4>
+            <h4 id="report-chart-title">ظ‚ط§ط±ظ†ط© ظ†طھظٹط¬ط© ط§ظ„طھط´ط®ظٹطµ ظˆط§ظ„ط§ط®طھط¨ط§ط± ط§ظ„ط´ط§ظ„</h4>
             <div class="report-score">
                 <div><span>ط§ظ„طھط´ط®ظٹطµ</span><strong>${diagnosticPercent}%</strong></div>
                 <div class="report-score__track" role="img" aria-label="ظ†طھظٹط¬ط© ط§ظ„طھط´ط®ظٹطµ ${diagnosticPercent}%"><i style="width:${diagnosticPercent}%"></i></div>
             </div>
             <div class="report-score">
-                <div><span>ط§ظ„ط§ط®طھط¨ط§ط± ط§ظ„ط´ط§ظ…ظ„</span><strong>${finalPercent}%</strong></div>
-                <div class="report-score__track" role="img" aria-label="ظ†طھظٹط¬ط© ط§ظ„ط§ط®طھط¨ط§ط± ط§ظ„ط´ط§ظ…ظ„ ${finalPercent}%"><i style="width:${finalPercent}%"></i></div>
+                <div><span>ط§ظ„ط§ط®طھط¨ط§ط± ط§ظ„ط´ط§ظ„</span><strong>${finalPercent}%</strong></div>
+                <div class="report-score__track" role="img" aria-label="ظ†طھظٹط¬ط© ط§ظ„ط§ط®طھط¨ط§ط± ط§ظ„ط´ط§ظ„ ${finalPercent}%"><i style="width:${finalPercent}%"></i></div>
             </div>
         </section>`}
-        ${report.in_progress ? '' : `<section class="report-preview__skills-chart" aria-label="ظ†ط³ط¨ ظ…ظ‡ط§ط±ط§طھ ط§ظ„ط·ط§ظ„ط¨/ط©">
-            <h4>ط§ظ„ظ…ظ‡ط§ط±ط§طھ ط§ظ„ظ…ظƒطھط³ط¨ط© ظˆط§ظ„ظ…ظ‡ط§ط±ط§طھ ط§ظ„طھظٹ طھط­طھط§ط¬ ط¥ظ„ظ‰ طھط¹ط²ظٹط²</h4>
+        ${report.in_progress ? '' : `<section class="report-preview__skills-chart" aria-label="ظ†ط³ط¨ ظ‡ط§ط±ط§طھ ط§ظ„ط·ط§ظ„ط¨/ط©">
+            <h4>ط§ظ„ظ‡ط§ط±ط§طھ ط§ظ„ظƒطھط³ط¨ط© ظˆط§ظ„ظ‡ط§ط±ط§طھ ط§ظ„طھظٹ طھط­طھط§ط¬ ط¥ظ„ظ‰ طھط¹ط²ظٹط²</h4>
             ${(report.latestAttempt?.skillResults?.length ? report.latestAttempt.skillResults : data.skills.map((skill) => ({ name: skill.name, percent: 0 }))).map((skill) => {
                 const firstSkill = report.firstAttempt?.skillResults?.find((item) => item.name === skill.name);
                 const before = firstSkill?.percent ?? diagnosticPercent;
@@ -714,11 +715,11 @@ document.querySelector('#student-report-list').addEventListener('click', (event)
             <p><strong>ط§ظ„طھط­ط³ظ† ط§ظ„ظƒظ„ظٹ:</strong> ${report.improvement >= 0 ? '+' : ''}${report.improvement}%</p>
         </section>`}
         <section class="report-preview__skills">
-            <h4>ظ…ظ‡ط§ط±ط§طھ طھط­طھط§ط¬ ط¥ظ„ظ‰ طھط¹ط²ظٹط²</h4>
-            <p>${weakSkills.length ? weakSkills.map(escapeHtml).join('طŒ ') : 'ظ„ط§ طھظˆط¬ط¯ ظ…ظ‡ط§ط±ط§طھ ظ…ط³ط¬ظ„ط© طھط­طھط§ط¬ ط¥ظ„ظ‰ طھط¹ط²ظٹط².'}</p>
+            <h4>ظ‡ط§ط±ط§طھ طھط­طھط§ط¬ ط¥ظ„ظ‰ طھط¹ط²ظٹط²</h4>
+            <p>${weakSkills.length ? weakSkills.map(escapeHtml).join('طŒ ') : 'ظ„ط§ طھظˆط¬ط¯ ظ‡ط§ط±ط§طھ ط³ط¬ظ„ط© طھط­طھط§ط¬ ط¥ظ„ظ‰ طھط¹ط²ظٹط².'}</p>
         </section>
         <section class="report-preview__steps">
-            <h4>ط®ط·ظˆط§طھ ط§ظ„طھط¹ظ„ظ‘ظ… ظپظٹ ط¢ط®ط± ظ…ط­ط§ظˆظ„ط©</h4>
+            <h4>ط®ط·ظˆط§طھ ط§ظ„طھط¹ظ„ظ‘ ظپظٹ ط¢ط®ط± ط­ط§ظˆظ„ط©</h4>
             <pre>${escapeHtml(steps || 'ظ„ط§ طھطھظˆظپط± طھظپط§طµظٹظ„ ط§ظ„ط®ط·ظˆط§طھ.')}</pre>
         </section>`;
     document.querySelector('#student-report-dialog').showModal();
@@ -726,13 +727,13 @@ document.querySelector('#student-report-list').addEventListener('click', (event)
 document.querySelector('#student-report-list').addEventListener('click', async (event) => {
     const button = event.target.closest('[data-delete-report]');
     const report = reports.find((item) => item.id === button?.dataset.deleteReport);
-    if (!report || !confirm(`ط³ظٹط¤ط¯ظٹ ط°ظ„ظƒ ط¥ظ„ظ‰ ط­ط°ظپ ط¬ظ…ظٹط¹ ظ†طھط§ط¦ط¬ ${report.student_name} ظپظٹ ${report.grade}. ظ‡ظ„ طھط±ظٹط¯ ط§ظ„ظ…طھط§ط¨ط¹ط©طں`)) return;
+    if (!report || !confirm(`ط³ظٹط¤ط¯ظٹ ط°ظ„ظƒ ط¥ظ„ظ‰ ط­ط°ظپ ط¬ظٹط¹ ظ†طھط§ط¦ط¬ ${report.student_name} ظپظٹ ${report.grade}. ظ‡ظ„ طھط±ظٹط¯ ط§ظ„طھط§ط¨ط¹ط©طں`)) return;
     try {
         await backend.deleteStudentAttempts(report.student_name, report.grade);
         reports = await loadStudentReports();
         renderReports();
         renderAnalytics();
-        showStatus('ط­ظڈط°ظپطھ ط¬ظ…ظٹط¹ ظ†طھط§ط¦ط¬ ط§ظ„ط·ط§ظ„ط¨/ط© ظ…ظ† ظ‚ط§ط¹ط¯ط© ط§ظ„ط¨ظٹط§ظ†ط§طھ.');
+        showStatus('ط­ظڈط°ظپطھ ط¬ظٹط¹ ظ†طھط§ط¦ط¬ ط§ظ„ط·ط§ظ„ط¨/ط© ظ† ظ‚ط§ط¹ط¯ط© ط§ظ„ط¨ظٹط§ظ†ط§طھ.');
     } catch (error) {
         showStatus(`طھط¹ط°ط± ط­ط°ظپ ط§ظ„ظ†طھط§ط¦ط¬: ${error.message}`, true);
     }
@@ -767,7 +768,7 @@ document.querySelector('#platform-settings').addEventListener('submit', async (e
     };
     try {
         await backend.saveContent('settings', settings);
-        showStatus(`طھظ… ط­ظپط¸ ط¥ط¹ط¯ط§ط¯ط§طھ ${settings.name}.`);
+        showStatus(`طھ ط­ظپط¸ ط¥ط¹ط¯ط§ط¯ط§طھ ${settings.name}.`);
     } catch (error) {
         showStatus(`طھط¹ط°ط± ط­ظپط¸ ط§ظ„ط¥ط¹ط¯ط§ط¯ط§طھ: ${error.message}`, true);
     }
@@ -779,8 +780,8 @@ document.querySelector('#account-editor').addEventListener('submit', async (even
     try {
         await backend.updateDisplayName(document.querySelector('#account-name').value.trim());
         profile.display_name = document.querySelector('#account-name').value.trim();
-        document.querySelector('#dashboard-account').textContent = `ظ…ط±ط­ط¨ظ‹ط§ ${profile.display_name}`;
-        message.textContent = 'طھظ… طھط­ط¯ظٹط« ط§ظ„ط§ط³ظ… ط§ظ„ط¸ط§ظ‡ط±.';
+        document.querySelector('#dashboard-account').textContent = `ط±ط­ط¨ظ‹ط§ ${profile.display_name}`;
+        message.textContent = 'طھ طھط­ط¯ظٹط« ط§ظ„ط§ط³ ط§ظ„ط¸ط§ظ‡ط±.';
     } catch (error) {
         message.textContent = `طھط¹ط°ط± طھط­ط¯ظٹط« ط§ظ„ط­ط³ط§ط¨: ${error.message}`;
     }
@@ -804,7 +805,7 @@ document.querySelector('#question-editor').addEventListener('submit', async (eve
     const skill = document.querySelector('#question-skill').value;
     const text = document.querySelector('#question-text').value.trim();
     if (!text || !choices.every(Boolean) || !Number.isInteger(answer) || answer < 0 || answer > 3) {
-        showStatus('ط£ظƒظ…ظ„ ظ†طµ ط§ظ„ط³ط¤ط§ظ„ ظˆط§ظ„ط®ظٹط§ط±ط§طھ ظˆط­ط¯ط¯ ط±ظ‚ظ… ط§ظ„ط¥ط¬ط§ط¨ط© ظ…ظ† 0 ط¥ظ„ظ‰ 3.', true);
+        showStatus('ط£ظƒظ„ ظ†طµ ط§ظ„ط³ط¤ط§ظ„ ظˆط§ظ„ط®ظٹط§ط±ط§طھ ظˆط­ط¯ط¯ ط±ظ‚ ط§ظ„ط¥ط¬ط§ط¨ط© ظ† 0 ط¥ظ„ظ‰ 3.', true);
         return;
     }
     const stage = document.querySelector('#question-stage').value;
@@ -849,7 +850,7 @@ document.querySelector('#intervention-list').addEventListener('change', async (e
     interventions[Number(field.dataset.interventionContent)].content = field.value;
     try {
         await backend.saveContent('interventions', interventions);
-        showStatus('طھظ… ط­ظپط¸ ط§ظ„طھط¯ط®ظ„ ط§ظ„طھط¹ظ„ظٹظ…ظٹ.');
+        showStatus('طھ ط­ظپط¸ ط§ظ„طھط¯ط®ظ„ ط§ظ„طھط¹ظ„ظٹظٹ.');
     } catch (error) {
         showStatus(`طھط¹ط°ط± ط­ظپط¸ ط§ظ„طھط¯ط®ظ„: ${error.message}`, true);
     }
@@ -867,14 +868,14 @@ document.querySelector('#support-tickets').addEventListener('click', async (even
                 return;
             }
             await backend.updateTicket(ticketCode, 'تم الرد', reply);
-            tickets = validRows(await backend.loadTickets(), 'ط·ظ„ط¨ط§طھ ط§ظ„ط¯ط¹ظ…');
+            tickets = validRows(await backend.loadTickets(), 'ط·ظ„ط¨ط§طھ ط§ظ„ط¯ط¹');
             renderSupport();
             showStatus('تم إرسال الرد وتم تحديث حالة التذكرة إلى تم الرد.');
-        } else if (event.target.closest('[data-delete-support]') && confirm('ط­ط°ظپ طھط°ظƒط±ط© ط§ظ„ط¯ط¹ظ… ظ†ظ‡ط§ط¦ظٹظ‹ط§طں')) {
+        } else if (event.target.closest('[data-delete-support]') && confirm('ط­ط°ظپ طھط°ظƒط±ط© ط§ظ„ط¯ط¹ ظ†ظ‡ط§ط¦ظٹظ‹ط§طں')) {
             await backend.deleteTicket(ticketCode);
-            tickets = validRows(await backend.loadTickets(), 'ط·ظ„ط¨ط§طھ ط§ظ„ط¯ط¹ظ…');
+            tickets = validRows(await backend.loadTickets(), 'ط·ظ„ط¨ط§طھ ط§ظ„ط¯ط¹');
             renderSupport();
-            showStatus('طھظ… ط­ط°ظپ ط§ظ„طھط°ظƒط±ط©.');
+            showStatus('طھ ط­ط°ظپ ط§ظ„طھط°ظƒط±ط©.');
         }
     } catch (error) {
         showStatus(`طھط¹ط°ط± طھط­ط¯ظٹط« ط§ظ„طھط°ظƒط±ط©: ${error.message}`, true);
@@ -907,14 +908,14 @@ document.querySelector('#teacher-editor').addEventListener('submit', async (even
             redirectTo: new URL('create-password.html', window.location.href).toString()
         });
         profile.school_name = document.querySelector('#teacher-school').value.trim();
-        teachers = validRows(await backend.loadTeachers(), 'ط­ط³ط§ط¨ط§طھ ط§ظ„ظ…ط¹ظ„ظ…ظٹظ†');
+        teachers = validRows(await backend.loadTeachers(), 'ط­ط³ط§ط¨ط§طھ ط§ظ„ط¹ظ„ظٹظ†');
         renderTeachers();
         event.target.reset();
         document.querySelector('#teacher-school').value = profile.school_name || '';
         updateTeacherInvitationForm();
-        showStatus(`ط£ظڈط±ط³ظ„طھ ط¯ط¹ظˆط© ط§ظ„ظ…ط¹ظ„ظ… ط¥ظ„ظ‰ ط¨ط±ظٹط¯ظ‡ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ. ط³ظٹظڈظ†ط´ط¦ ظƒظ„ظ…ط© ظ…ط±ظˆط±ظ‡ ط¹ط¨ط± طµظپط­ط© ط§ظ„ظ‚ط¨ظˆظ„: ${invitation.redirectTo}`);
+        showStatus(`ط£ظڈط±ط³ظ„طھ ط¯ط¹ظˆط© ط§ظ„ط¹ظ„ ط¥ظ„ظ‰ ط¨ط±ظٹط¯ظ‡ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ. ط³ظٹظڈظ†ط´ط¦ ظƒظ„ط© ط±ظˆط±ظ‡ ط¹ط¨ط± طµظپط­ط© ط§ظ„ظ‚ط¨ظˆظ„: ${invitation.redirectTo}`);
     } catch (error) {
-        showStatus(`طھط¹ط°ط± ط¯ط¹ظˆط© ط§ظ„ظ…ط¹ظ„ظ…: ${error.message}`, true);
+        showStatus(`طھط¹ط°ط± ط¯ط¹ظˆط© ط§ظ„ط¹ظ„: ${error.message}`, true);
     }
 });
 
@@ -945,12 +946,12 @@ document.querySelector('#teacher-list').addEventListener('click', async (event) 
                 .select('id')
                 .maybeSingle();
             if (error) throw error;
-            if (!data) throw new Error('ظ„ظ… ظٹطھظ… طھط­ط¯ظٹط« ط§ظ„ظ…ط³طھط®ط¯ظ…. ظ‚ط¯ ظ„ط§ طھظ…ظ„ظƒ طµظ„ط§ط­ظٹط© ط¥ط¯ط§ط±طھظ‡.');
-            teachers = validRows(await backend.loadTeachers(), 'ط­ط³ط§ط¨ط§طھ ط§ظ„ظ…ط¹ظ„ظ…ظٹظ†');
+            if (!data) throw new Error('ظ„ ظٹطھ طھط­ط¯ظٹط« ط§ظ„ط³طھط®ط¯. ظ‚ط¯ ظ„ط§ طھظ„ظƒ طµظ„ط§ط­ظٹط© ط¥ط¯ط§ط±طھظ‡.');
+            teachers = validRows(await backend.loadTeachers(), 'ط­ط³ط§ط¨ط§طھ ط§ظ„ط¹ظ„ظٹظ†');
             renderTeachers();
-            showStatus('طھظ… ط­ظپط¸ طµظ„ط§ط­ظٹط§طھ ظˆط¥ط³ظ†ط§ط¯ ط§ظ„ظ…ط³طھط®ط¯ظ….');
+            showStatus('طھ ط­ظپط¸ طµظ„ط§ط­ظٹط§طھ ظˆط¥ط³ظ†ط§ط¯ ط§ظ„ط³طھط®ط¯.');
         } catch (error) {
-            showStatus(`طھط¹ط°ط± ط­ظپط¸ طµظ„ط§ط­ظٹط§طھ ط§ظ„ظ…ط³طھط®ط¯ظ…: ${error.message}`, true);
+            showStatus(`طھط¹ط°ط± ط­ظپط¸ طµظ„ط§ط­ظٹط§طھ ط§ظ„ط³طھط®ط¯: ${error.message}`, true);
             saveButton.disabled = false;
         }
         return;
@@ -965,9 +966,9 @@ document.querySelector('#teacher-list').addEventListener('click', async (event) 
             const redirectTo = new URL('update-password.html', window.location.href).toString();
             const { error } = await backend.requireClient().auth.resetPasswordForEmail(teacher.email, { redirectTo });
             if (error) throw error;
-            showStatus(`طھظ… ط¥ط±ط³ط§ظ„ ط±ط§ط¨ط· ط¥ط¹ط§ط¯ط© طھط¹ظٹظٹظ† ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط± ط¥ظ„ظ‰ ${teacher.email}.`);
+            showStatus(`طھ ط¥ط±ط³ط§ظ„ ط±ط§ط¨ط· ط¥ط¹ط§ط¯ط© طھط¹ظٹظٹظ† ظƒظ„ط© ط§ظ„ط±ظˆط± ط¥ظ„ظ‰ ${teacher.email}.`);
         } catch (error) {
-            showStatus(`طھط¹ط°ط± ط¥ط±ط³ط§ظ„ ط±ط§ط¨ط· ط¥ط¹ط§ط¯ط© طھط¹ظٹظٹظ† ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط±: ${error.message}`, true);
+            showStatus(`طھط¹ط°ط± ط¥ط±ط³ط§ظ„ ط±ط§ط¨ط· ط¥ط¹ط§ط¯ط© طھط¹ظٹظٹظ† ظƒظ„ط© ط§ظ„ط±ظˆط±: ${error.message}`, true);
         } finally {
             resetButton.disabled = false;
         }
@@ -978,15 +979,15 @@ document.querySelector('#teacher-list').addEventListener('click', async (event) 
     if (deleteButton) {
         const teacher = teachers.find((item) => item.id === deleteButton.dataset.deleteTeacher);
         if (!teacher) return;
-        if (!confirm(`ط­ط°ظپ ط­ط³ط§ط¨ ${teacher.display_name || teacher.email} ظ†ظ‡ط§ط¦ظٹظ‹ط§طں ط³ظٹط­ط°ظپ ط­ط³ط§ط¨ ط§ظ„ط¯ط®ظˆظ„ ظˆط³ط¬ظ„ ط§ظ„طµظ„ط§ط­ظٹط§طھ ط§ظ„ظ…ط±طھط¨ط· ط¨ظ‡.`)) return;
+        if (!confirm(`ط­ط°ظپ ط­ط³ط§ط¨ ${teacher.display_name || teacher.email} ظ†ظ‡ط§ط¦ظٹظ‹ط§طں ط³ظٹط­ط°ظپ ط­ط³ط§ط¨ ط§ظ„ط¯ط®ظˆظ„ ظˆط³ط¬ظ„ ط§ظ„طµظ„ط§ط­ظٹط§طھ ط§ظ„ط±طھط¨ط· ط¨ظ‡.`)) return;
         deleteButton.disabled = true;
         try {
             await backend.deleteTeacher(teacher.id);
-            teachers = validRows(await backend.loadTeachers(), 'ط­ط³ط§ط¨ط§طھ ط§ظ„ظ…ط¹ظ„ظ…ظٹظ†');
+            teachers = validRows(await backend.loadTeachers(), 'ط­ط³ط§ط¨ط§طھ ط§ظ„ط¹ظ„ظٹظ†');
             renderTeachers();
-            showStatus('طھظ… ط­ط°ظپ ط­ط³ط§ط¨ ط§ظ„ظ…ط¹ظ„ظ… ظ†ظ‡ط§ط¦ظٹظ‹ط§.');
+            showStatus('طھ ط­ط°ظپ ط­ط³ط§ط¨ ط§ظ„ط¹ظ„ ظ†ظ‡ط§ط¦ظٹظ‹ط§.');
         } catch (error) {
-            showStatus(`طھط¹ط°ط± ط­ط°ظپ ط­ط³ط§ط¨ ط§ظ„ظ…ط¹ظ„ظ…: ${error.message}`, true);
+            showStatus(`طھط¹ط°ط± ط­ط°ظپ ط­ط³ط§ط¨ ط§ظ„ط¹ظ„: ${error.message}`, true);
             deleteButton.disabled = false;
         }
         return;
@@ -996,7 +997,7 @@ document.querySelector('#teacher-list').addEventListener('click', async (event) 
     if (!button) return;
     const teacher = teachers.find((item) => item.id === button.dataset.toggleTeacher);
     if (!teacher) return;
-    if (teacher.active && !confirm('ط³ظٹظڈط¹ط·ظ‘ظ„ ط§ظ„ط­ط³ط§ط¨ ظˆظٹظڈظ…ظ†ط¹ ظ…ظ† ط§ظ„ظˆطµظˆظ„ ط¥ظ„ظ‰ ط§ظ„ط¨ظٹط§ظ†ط§طھ ط¯ظˆظ† ط­ط°ظپ ط³ط¬ظ„ط§طھظ‡. ظ‡ظ„ طھط±ظٹط¯ ط§ظ„ظ…طھط§ط¨ط¹ط©طں')) return;
+    if (teacher.active && !confirm('ط³ظٹظڈط¹ط·ظ‘ظ„ ط§ظ„ط­ط³ط§ط¨ ظˆظٹظڈظ†ط¹ ظ† ط§ظ„ظˆطµظˆظ„ ط¥ظ„ظ‰ ط§ظ„ط¨ظٹط§ظ†ط§طھ ط¯ظˆظ† ط­ط°ظپ ط³ط¬ظ„ط§طھظ‡. ظ‡ظ„ طھط±ظٹط¯ ط§ظ„طھط§ط¨ط¹ط©طں')) return;
     try {
         const { data, error } = await backend.requireClient().from('profiles')
             .update({ active: !teacher.active })
@@ -1004,12 +1005,12 @@ document.querySelector('#teacher-list').addEventListener('click', async (event) 
             .select('id')
             .maybeSingle();
         if (error) throw error;
-        if (!data) throw new Error('ظ„ظ… ظٹطھظ… طھط­ط¯ظٹط« ط­ط§ظ„ط© ط§ظ„ط­ط³ط§ط¨. ظ‚ط¯ ظ„ط§ طھظ…ظ„ظƒ طµظ„ط§ط­ظٹط© ط¥ط¯ط§ط±طھظ‡.');
-        teachers = validRows(await backend.loadTeachers(), 'ط­ط³ط§ط¨ط§طھ ط§ظ„ظ…ط¹ظ„ظ…ظٹظ†');
+        if (!data) throw new Error('ظ„ ظٹطھ طھط­ط¯ظٹط« ط­ط§ظ„ط© ط§ظ„ط­ط³ط§ط¨. ظ‚ط¯ ظ„ط§ طھظ„ظƒ طµظ„ط§ط­ظٹط© ط¥ط¯ط§ط±طھظ‡.');
+        teachers = validRows(await backend.loadTeachers(), 'ط­ط³ط§ط¨ط§طھ ط§ظ„ط¹ظ„ظٹظ†');
         renderTeachers();
-        showStatus('طھظ… طھط­ط¯ظٹط« ط­ط§ظ„ط© ط­ط³ط§ط¨ ط§ظ„ظ…ط¹ظ„ظ….');
+        showStatus('طھ طھط­ط¯ظٹط« ط­ط§ظ„ط© ط­ط³ط§ط¨ ط§ظ„ط¹ظ„.');
     } catch (error) {
-        showStatus(`طھط¹ط°ط± طھط­ط¯ظٹط« ط­ط³ط§ط¨ ط§ظ„ظ…ط¹ظ„ظ…: ${error.message}`, true);
+        showStatus(`طھط¹ط°ط± طھط­ط¯ظٹط« ط­ط³ط§ط¨ ط§ظ„ط¹ظ„: ${error.message}`, true);
     }
 });
 
@@ -1029,5 +1030,5 @@ document.querySelector('#teacher-list').addEventListener('change', (event) => {
 
 void initialize().catch((error) => {
     console.error('Unable to initialize the teacher dashboard.', error);
-    showStatus(`طھط¹ط°ط± طھط­ظ…ظٹظ„ ظ„ظˆط­ط© ط§ظ„ظ…ط¹ظ„ظ…: ${error.message}`, true);
+    showStatus(`طھط¹ط°ط± طھط­ظٹظ„ ظ„ظˆط­ط© ط§ظ„ط¹ظ„: ${error.message}`, true);
 });
