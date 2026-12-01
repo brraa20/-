@@ -1,5 +1,6 @@
 create table if not exists public.student_assessment_progress (
     session_id uuid primary key,
+    owner_id uuid references auth.users (id) on delete cascade,
     student_name text not null check (char_length(btrim(student_name)) between 1 and 120),
     grade text not null check (grade in (
         'الأول الابتدائي', 'الثاني الابتدائي', 'الثالث الابتدائي',
@@ -21,6 +22,32 @@ create table if not exists public.student_assessment_progress (
 alter table public.assessment_attempts
     add column if not exists duration_seconds integer not null default 0
     check (duration_seconds between 0 and 28800);
+
+alter table public.student_assessment_progress
+    add column if not exists owner_id uuid references auth.users (id) on delete cascade;
+
+alter table public.profiles
+    add column if not exists assigned_grades text[] not null default '{}';
+
+create or replace function public.has_assigned_grade(target_grade text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+    select public.is_platform_owner() or exists (
+        select 1
+        from public.profiles
+        where id = (select auth.uid())
+          and active
+          and invitation_accepted
+          and target_grade = any(assigned_grades)
+    );
+$$;
+
+revoke all on function public.has_assigned_grade(text) from public;
+grant execute on function public.has_assigned_grade(text) to authenticated;
 
 alter table public.student_assessment_progress enable row level security;
 revoke all on public.student_assessment_progress from anon, authenticated;
@@ -54,6 +81,10 @@ security definer
 set search_path = public, pg_temp
 as $$
 begin
+    if (select auth.uid()) is null then
+        raise exception 'يجب تسجيل الدخول لحفظ تقدم الاختبار.';
+    end if;
+
     if p_session_id is null
        or char_length(btrim(p_student_name)) not between 1 and 120
        or p_grade not in (
@@ -77,16 +108,17 @@ begin
 
     if p_completed then
         delete from public.student_assessment_progress
-        where session_id = p_session_id;
+        where session_id = p_session_id
+          and owner_id = (select auth.uid());
         return;
     end if;
 
     insert into public.student_assessment_progress (
-        session_id, student_name, grade, stage, stage_label, progress_percent,
+        session_id, owner_id, student_name, grade, stage, stage_label, progress_percent,
         current_question, total_questions, trained_seconds, process_steps, started_at, updated_at
     )
     values (
-        p_session_id, btrim(p_student_name), p_grade, p_stage, btrim(p_stage_label),
+        p_session_id, (select auth.uid()), btrim(p_student_name), p_grade, p_stage, btrim(p_stage_label),
         p_progress_percent, p_current_question, p_total_questions, p_trained_seconds,
         p_process_steps, p_started_at, now()
     )
@@ -101,6 +133,7 @@ begin
         trained_seconds = excluded.trained_seconds,
         process_steps = excluded.process_steps,
         updated_at = now();
+    where public.student_assessment_progress.owner_id = (select auth.uid());
 end;
 $$;
 
@@ -109,4 +142,4 @@ revoke all on function public.save_student_assessment_progress(
 ) from public;
 grant execute on function public.save_student_assessment_progress(
     uuid, text, text, text, text, integer, integer, integer, integer, jsonb, timestamptz, boolean
-) to anon, authenticated;
+) to authenticated;
