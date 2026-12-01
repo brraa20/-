@@ -105,8 +105,45 @@ function canAccessPanel(panelName) {
     return permission === 'owner' ? profile.role === 'owner' : can(permission);
 }
 
+function normalizeInterventionContent(value) {
+    if (Array.isArray(value)) return value;
+    if (!value || !Array.isArray(value.rows)) return null;
+
+    const skillIds = new Map([
+        ['الفهم الحرفي', 'literal'],
+        ['الفهم الاستدلالي', 'inferential'],
+        ['المعنى السياقي', 'vocab'],
+        ['المفردات', 'vocab'],
+        ['بنية النص', 'structure'],
+        ['التفكير الناقد', 'critical']
+    ]);
+
+    const normalized = value.rows.map((row, index) => {
+        if (!row || typeof row !== 'object' || Array.isArray(row)) return null;
+        const skillLabel = String(row['المهارة'] || '').trim();
+        const skill = [...skillIds.entries()].find(([label]) => skillLabel.includes(label))?.[1]
+            || data.skills[index]?.id
+            || 'literal';
+        const title = String(row['القسم'] || row['المهارة'] || '').trim();
+        const content = String(row['التوضيح'] || row['المحتوى'] || '').trim();
+        if (!title || !content) return null;
+        return {
+            skill,
+            title,
+            content,
+            source: String(row['الصفحة'] || 'محتوى المنصة').trim()
+        };
+    }).filter(Boolean);
+
+    return normalized.length ? normalized : null;
+}
+
 async function loadContentOrDefault(key, fallback, isValid = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)) {
     const saved = await backend.loadContent(key);
+    if (key === 'interventions') {
+        const normalized = normalizeInterventionContent(saved);
+        if (normalized) return normalized;
+    }
     if (isValid(saved)) return saved;
     if (saved !== null) {
         const error = new TypeError(`The backend returned invalid content for ${key}.`);
