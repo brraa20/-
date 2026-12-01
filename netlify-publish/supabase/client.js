@@ -78,6 +78,9 @@
 
         async saveProgress(progress) {
             const supabase = this.requireClient();
+            const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+            if (sessionError) throw sessionError;
+            if (!sessionData.session) return false;
             await check(supabase.rpc('save_student_assessment_progress', {
                 p_session_id: progress.session_id,
                 p_student_name: progress.student_name,
@@ -92,6 +95,7 @@
                 p_started_at: progress.started_at,
                 p_completed: progress.completed
             }));
+            return true;
         },
 
         async loadAttempts() {

@@ -108,10 +108,10 @@ function persistAssessmentProgress(completed = false) {
     progressSaveChain = progressSaveChain
         .catch(() => {})
         .then(() => window.TalalaBackend.saveProgress(snapshot))
-        .then(() => {
+        .then((saved) => {
             progressSaveStatus.textContent = completed
-                ? 'اكتمل الاختبار وحُفظت النتيجة.'
-                : 'يُحفظ تقدمك تلقائيًا ليظهر للمعلم/ة.';
+                ? (saved ? 'اكتمل الاختبار وحُفظت النتيجة.' : 'اكتمل الاختبار وحُفظت النتيجة النهائية.')
+                : (saved ? 'يُحفظ تقدمك تلقائيًا ليظهر للمعلم/ة.' : 'أنت في وضع زائر؛ يظهر للمعلم سجل النتيجة النهائية فقط.');
             progressSaveStatus.classList.remove('error');
         })
         .catch((error) => {
