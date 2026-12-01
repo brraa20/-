@@ -52,6 +52,17 @@ function rowsOrEmpty(value, label) {
     return [];
 }
 
+function validRows(value, label) {
+    const rows = rowsOrEmpty(value, label);
+    const valid = rows.filter((row) => row && typeof row === 'object' && !Array.isArray(row));
+    if (valid.length !== rows.length) {
+        const error = new TypeError(`The backend returned invalid entries for ${label}.`);
+        console.error(error);
+        showStatus(`تحتوي قائمة ${label} على بيانات غير صالحة؛ تم تجاوز العناصر التالفة.`, true);
+    }
+    return valid;
+}
+
 function escapeHtml(value) {
     const element = document.createElement('div');
     element.textContent = value ?? '';
@@ -59,12 +70,12 @@ function escapeHtml(value) {
 }
 
 function processStepsSummary(steps = []) {
-    return steps.map((step) => {
+    return steps.filter((step) => step && typeof step === 'object').map((step) => {
         const results = Array.isArray(step.results)
-            ? step.results.map((result) => `${result.name}: ${result.percent}%`).join('، ')
+            ? step.results.filter(Boolean).map((result) => `${result.name}: ${result.percent}%`).join('، ')
             : '';
         const skills = Array.isArray(step.skills)
-            ? step.skills.map((skill) => typeof skill === 'string' ? skill : skill.name).join('، ')
+            ? step.skills.filter(Boolean).map((skill) => typeof skill === 'string' ? skill : skill.name).join('، ')
             : '';
         const details = results || skills;
         return `- ${step.step}${step.round ? ` (الجولة ${step.round})` : ''}${details ? `: ${details}` : ''}`;
@@ -85,7 +96,7 @@ function setPanel(panelName) {
 
 function can(permission) {
     if (profile.role === 'owner') return true;
-    return profile.permissions.includes(permission);
+    return Array.isArray(profile.permissions) && profile.permissions.includes(permission);
 }
 
 function canAccessPanel(panelName) {
@@ -94,9 +105,15 @@ function canAccessPanel(panelName) {
     return permission === 'owner' ? profile.role === 'owner' : can(permission);
 }
 
-async function loadContentOrDefault(key, fallback) {
+async function loadContentOrDefault(key, fallback, isValid = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)) {
     const saved = await backend.loadContent(key);
-    if (saved) return saved;
+    if (isValid(saved)) return saved;
+    if (saved !== null) {
+        const error = new TypeError(`The backend returned invalid content for ${key}.`);
+        console.error(error);
+        showStatus(`تعذر تحميل محتوى ${key} المحفوظ؛ استُخدمت البيانات الافتراضية مؤقتًا.`, true);
+        return fallback;
+    }
     if (profile.role === 'owner') await backend.saveContent(key, fallback);
     return fallback;
 }
@@ -143,8 +160,8 @@ async function loadStudentReports() {
         backend.loadAttempts(),
         backend.loadStudentProgress()
     ]);
-    const attempts = rowsOrEmpty(attemptsResult, 'نتائج الطلاب');
-    const progressEntries = rowsOrEmpty(progressEntriesResult, 'تقدم الطلاب');
+    const attempts = validRows(attemptsResult, 'نتائج الطلاب');
+    const progressEntries = validRows(progressEntriesResult, 'تقدم الطلاب');
     const grouped = new Map();
     attempts.forEach((attempt) => {
         const key = `${attempt.student_name}\u0000${attempt.grade}`;
@@ -226,9 +243,10 @@ function renderAnalytics(summary = null) {
     document.querySelector('#progress-chart').innerHTML = studentCount
         ? chartMarkup([['التشخيصي', diagnosticAverage], ['الشامل', average]], '%')
         : '<p class="empty-state">ستظهر المقارنة بعد إكمال أول اختبار.</p>';
-    const weakSkills = summary?.weak_skills
-        ? summary.weak_skills.map(({ skill, count }) => [skill, count])
+    const weakSkills = Array.isArray(summary?.weak_skills)
+        ? validRows(summary.weak_skills, 'تحليل المهارات').map(({ skill, count }) => [skill, count])
         : (() => {
+            if (summary?.weak_skills != null) validRows(summary.weak_skills, 'تحليل المهارات');
             const frequency = {};
             completedReports.forEach((report) => (Array.isArray(report.weak_skills) ? report.weak_skills : []).forEach((skill) => {
                 frequency[skill] = (frequency[skill] || 0) + 1;
@@ -330,17 +348,17 @@ function renderTeachers() {
                 <option value="school_manager"${teacher.role === 'school_manager' ? ' selected' : ''}>مدير/ة مدرسة</option>
             </select></label>` : `<p>الدور: ${teacher.role === 'school_manager' ? 'مدير/ة مدرسة' : 'معلم/ة'}</p>`}
             <p>المدرسة: ${escapeHtml(teacher.school_name || 'غير محددة')}</p>
-            <p>الصفوف: ${escapeHtml((teacher.assigned_grades || []).join('، ') || 'غير محددة')}</p>
-            <p>المواد: ${escapeHtml((teacher.assigned_subjects || []).join('، ') || 'غير محددة')}</p>
+            <p>الصفوف: ${escapeHtml((Array.isArray(teacher.assigned_grades) ? teacher.assigned_grades : []).join('، ') || 'غير محددة')}</p>
+            <p>المواد: ${escapeHtml((Array.isArray(teacher.assigned_subjects) ? teacher.assigned_subjects : []).join('، ') || 'غير محددة')}</p>
             <div class="meta-row"><span class="meta-tag">${
                 !teacher.invitation_accepted ? 'بانتظار قبول الدعوة'
                     : teacher.active ? 'نشط' : 'غير نشط'
             }</span>
             ${(['reports', 'analytics', 'questions', 'interventions', 'support', ...(profile.role === 'owner' || teacher.role === 'school_manager' ? ['manage_teachers'] : [])]
-                .filter((permission) => profile.role === 'owner' || (profile.permissions.includes(permission) && permission !== 'manage_teachers'))
-                .map((permission) => `<label${permission === 'manage_teachers' && teacher.role !== 'school_manager' ? ' class="hidden" style="display:none"' : ''}><input type="checkbox" data-edit-permission value="${permission}" ${teacher.permissions.includes(permission) ? 'checked' : ''} ${permission === 'manage_teachers' ? profile.role === 'owner' ? '' : 'disabled' : profile.role === 'owner' || teacher.role === 'teacher' ? '' : 'disabled'}>${permissionLabels[permission]}</label>`).join(''))}</div>
-            <label>الصفوف المسندة<input type="text" data-edit-grades value="${escapeHtml((teacher.assigned_grades || []).join('، '))}" ${profile.role === 'owner' || teacher.role === 'teacher' ? '' : 'disabled'}></label>
-            <label>المواد المسندة<input type="text" data-edit-subjects value="${escapeHtml((teacher.assigned_subjects || []).join('، '))}" ${profile.role === 'owner' || teacher.role === 'teacher' ? '' : 'disabled'}></label>
+                .filter((permission) => profile.role === 'owner' || (Array.isArray(profile.permissions) && profile.permissions.includes(permission) && permission !== 'manage_teachers'))
+                .map((permission) => `<label${permission === 'manage_teachers' && teacher.role !== 'school_manager' ? ' class="hidden" style="display:none"' : ''}><input type="checkbox" data-edit-permission value="${permission}" ${Array.isArray(teacher.permissions) && teacher.permissions.includes(permission) ? 'checked' : ''} ${permission === 'manage_teachers' ? profile.role === 'owner' ? '' : 'disabled' : profile.role === 'owner' || teacher.role === 'teacher' ? '' : 'disabled'}>${permissionLabels[permission]}</label>`).join(''))}</div>
+            <label>الصفوف المسندة<input type="text" data-edit-grades value="${escapeHtml((Array.isArray(teacher.assigned_grades) ? teacher.assigned_grades : []).join('، '))}" ${profile.role === 'owner' || teacher.role === 'teacher' ? '' : 'disabled'}></label>
+            <label>المواد المسندة<input type="text" data-edit-subjects value="${escapeHtml((Array.isArray(teacher.assigned_subjects) ? teacher.assigned_subjects : []).join('، '))}" ${profile.role === 'owner' || teacher.role === 'teacher' ? '' : 'disabled'}></label>
             ${profile.role === 'owner' ? `<label>المدرسة<input type="text" data-edit-school value="${escapeHtml(teacher.school_name || '')}"></label>` : ''}
             <button type="button" class="primary-button" data-save-teacher="${escapeHtml(teacher.id)}" ${profile.role === 'owner' || teacher.role === 'teacher' ? '' : 'disabled'}>حفظ الصلاحيات والإسناد</button>
             <button type="button" class="secondary-button" data-toggle-teacher="${teacher.id}" data-active="${teacher.active}" ${teacher.invitation_accepted && (profile.role === 'owner' || teacher.role === 'teacher') ? '' : 'disabled'}>
@@ -366,7 +384,7 @@ function updateTeacherInvitationForm() {
     document.querySelectorAll('#teacher-editor input[name="permission"]').forEach((field) => {
         const allowed = isOwner
             ? field.value !== 'manage_teachers' || roleField.value === 'school_manager'
-            : field.value !== 'manage_teachers' && profile.permissions.includes(field.value);
+            : field.value !== 'manage_teachers' && Array.isArray(profile.permissions) && profile.permissions.includes(field.value);
         const option = field.closest('label');
         option.hidden = !allowed;
         option.classList.toggle('hidden', !allowed);
@@ -433,9 +451,13 @@ async function initialize() {
     const firstTab = document.querySelector('.dashboard-tab:not([hidden])');
     if (firstTab) setPanel(firstTab.dataset.panel);
 
-    questions = await loadContentOrDefault('questions', data.questions);
+    questions = await loadContentOrDefault('questions', data.questions, (value) =>
+        value && typeof value === 'object' && !Array.isArray(value)
+        && ['diagnostic', 'intervention', 'final'].every((stage) => Array.isArray(value[stage])
+            && value[stage].every((question) => question && typeof question.text === 'string' && Array.isArray(question.choices))));
     if (can('interventions')) {
-        interventions = await loadContentOrDefault('interventions', interventions);
+        interventions = await loadContentOrDefault('interventions', interventions, (value) =>
+            Array.isArray(value) && value.every((item) => item && typeof item === 'object' && !Array.isArray(item)));
     }
     if (profile.role === 'owner') {
         settings = await loadContentOrDefault('settings', settings);
@@ -467,11 +489,11 @@ async function initialize() {
     }
 
     if (can('support')) {
-        tickets = await backend.loadTickets();
+        tickets = validRows(await backend.loadTickets(), 'طلبات الدعم');
         renderSupport();
     }
     if (can('manage_teachers')) {
-        teachers = await backend.loadTeachers();
+        teachers = validRows(await backend.loadTeachers(), 'حسابات المعلمين');
         renderTeachers();
     }
 }
@@ -687,12 +709,12 @@ document.querySelector('#support-tickets').addEventListener('click', async (even
                 card.querySelector('[data-support-status]').value,
                 card.querySelector('[data-support-reply]').value.trim()
             );
-            tickets = await backend.loadTickets();
+            tickets = validRows(await backend.loadTickets(), 'طلبات الدعم');
             renderSupport();
             showStatus('تم حفظ رد الدعم.');
         } else if (event.target.closest('[data-delete-support]') && confirm('حذف تذكرة الدعم نهائيًا؟')) {
             await backend.deleteTicket(ticketCode);
-            tickets = await backend.loadTickets();
+            tickets = validRows(await backend.loadTickets(), 'طلبات الدعم');
             renderSupport();
             showStatus('تم حذف التذكرة.');
         }
@@ -721,7 +743,7 @@ document.querySelector('#teacher-editor').addEventListener('submit', async (even
             redirectTo: new URL('create-password.html', window.location.href).toString()
         });
         profile.school_name = document.querySelector('#teacher-school').value.trim();
-        teachers = await backend.loadTeachers();
+        teachers = validRows(await backend.loadTeachers(), 'حسابات المعلمين');
         renderTeachers();
         event.target.reset();
         document.querySelector('#teacher-school').value = profile.school_name || '';
@@ -761,7 +783,7 @@ document.querySelector('#teacher-list').addEventListener('click', async (event) 
                 .maybeSingle();
             if (error) throw error;
             if (!data) throw new Error('لم يتم تحديث المستخدم. قد لا تملك صلاحية إدارته.');
-            teachers = await backend.loadTeachers();
+            teachers = validRows(await backend.loadTeachers(), 'حسابات المعلمين');
             renderTeachers();
             showStatus('تم حفظ صلاحيات وإسناد المستخدم.');
         } catch (error) {
@@ -802,7 +824,7 @@ document.querySelector('#teacher-list').addEventListener('click', async (event) 
             .maybeSingle();
         if (error) throw error;
         if (!data) throw new Error('لم يتم تحديث حالة الحساب. قد لا تملك صلاحية إدارته.');
-        teachers = await backend.loadTeachers();
+        teachers = validRows(await backend.loadTeachers(), 'حسابات المعلمين');
         renderTeachers();
         showStatus('تم تحديث حالة حساب المعلم.');
     } catch (error) {
