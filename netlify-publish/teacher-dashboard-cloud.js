@@ -44,6 +44,14 @@ function showStatus(message, isError = false) {
     statusMessage.className = isError ? 'error' : '';
 }
 
+function rowsOrEmpty(value, label) {
+    if (Array.isArray(value)) return value;
+    const error = new TypeError(`The backend returned an invalid list for ${label}.`);
+    console.error(error);
+    showStatus(`تعذر تحميل قائمة ${label}؛ تم عرض بقية لوحة المعلم.`, true);
+    return [];
+}
+
 function escapeHtml(value) {
     const element = document.createElement('div');
     element.textContent = value ?? '';
@@ -364,7 +372,7 @@ async function initialize() {
     renderInterventions();
 
     if (can('reports')) {
-        const attempts = await backend.loadAttempts();
+        const attempts = rowsOrEmpty(await backend.loadAttempts(), 'نتائج الطلاب');
         const grouped = new Map();
         attempts.forEach((attempt) => {
             const key = `${attempt.student_name}\u0000${attempt.grade}`;
@@ -463,7 +471,7 @@ document.querySelector('#student-report-list').addEventListener('click', async (
     if (!report || !confirm(`سيؤدي ذلك إلى حذف جميع نتائج ${report.student_name} في ${report.grade}. هل تريد المتابعة؟`)) return;
     try {
         await backend.deleteStudentAttempts(report.student_name, report.grade);
-        const attempts = await backend.loadAttempts();
+        const attempts = rowsOrEmpty(await backend.loadAttempts(), 'نتائج الطلاب');
         const grouped = new Map();
         attempts.forEach((attempt) => {
             const key = `${attempt.student_name}\u0000${attempt.grade}`;

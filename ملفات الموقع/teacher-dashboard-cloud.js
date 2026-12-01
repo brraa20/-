@@ -44,6 +44,14 @@ function showStatus(message, isError = false) {
     statusMessage.className = isError ? 'error' : '';
 }
 
+function rowsOrEmpty(value, label) {
+    if (Array.isArray(value)) return value;
+    const error = new TypeError(`The backend returned an invalid list for ${label}.`);
+    console.error(error);
+    showStatus(`تعذر تحميل قائمة ${label}؛ تم عرض بقية لوحة المعلم.`, true);
+    return [];
+}
+
 function escapeHtml(value) {
     const element = document.createElement('div');
     element.textContent = value ?? '';
@@ -131,10 +139,12 @@ function formatTrainingDuration(seconds) {
 }
 
 async function loadStudentReports() {
-    const [attempts, progressEntries] = await Promise.all([
+    const [attemptsResult, progressEntriesResult] = await Promise.all([
         backend.loadAttempts(),
         backend.loadStudentProgress()
     ]);
+    const attempts = rowsOrEmpty(attemptsResult, 'نتائج الطلاب');
+    const progressEntries = rowsOrEmpty(progressEntriesResult, 'تقدم الطلاب');
     const grouped = new Map();
     attempts.forEach((attempt) => {
         const key = `${attempt.student_name}\u0000${attempt.grade}`;
