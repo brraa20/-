@@ -706,8 +706,28 @@ async function saveStudentReport(diagnosticResults, finalResults) {
     const weakSkills = finalResults
         .filter((result) => result.percent < 80)
         .map((result) => result.name);
+    let reportStudentName = studentName;
+    if (window.TalalaBackend?.isConfigured) {
+        try {
+            const priorAttempts = await window.TalalaBackend.loadAttempts();
+            const priorCount = Array.isArray(priorAttempts)
+                ? priorAttempts.filter((attempt) =>
+                    attempt.student_name?.replace(/[0-9]+$/u, '').trim() === studentName
+                    && attempt.grade === studentGrade).length
+                : 0;
+            if (priorCount > 0) reportStudentName = `${studentName}${priorCount + 1}`;
+        } catch (error) {
+            console.warn('تعذر عدّ المحاولات السابقة؛ سيُحفظ الاسم دون رقم إضافي.', error);
+        }
+    } else {
+        const reports = JSON.parse(localStorage.getItem('talalaStudentReports') || '[]');
+        const priorCount = reports.filter((item) =>
+            item.name?.replace(/[0-9]+$/u, '').trim() === studentName
+            && item.grade === studentGrade).length;
+        if (priorCount > 0) reportStudentName = `${studentName}${priorCount + 1}`;
+    }
     const report = {
-        student_name: studentName,
+        student_name: reportStudentName,
         grade: studentGrade,
         percent,
         diagnostic_percent: diagnosticPercent,
@@ -730,10 +750,10 @@ async function saveStudentReport(diagnosticResults, finalResults) {
 
     const reportsKey = 'talalaStudentReports';
     const reports = JSON.parse(localStorage.getItem(reportsKey) || '[]');
-    const existingIndex = reports.findIndex((item) => item.name === studentName && item.grade === studentGrade);
+    const existingIndex = reports.findIndex((item) => item.name?.replace(/[0-9]+$/u, '').trim() === studentName && item.grade === studentGrade);
     const attempts = existingIndex >= 0 ? (Number(reports[existingIndex].attempts) || 0) + 1 : 1;
     const localReport = {
-        name: studentName,
+        name: reportStudentName,
         grade: studentGrade,
         attempts,
         percent,

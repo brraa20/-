@@ -228,3 +228,18 @@ h1{
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+.grade-checkboxes {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #cbd4cb;
+    border-radius: 8px;
+    background: #fff;
+}
+.grade-checkboxes legend { padding: 0 6px; font-weight: 700; }
+.grade-checkboxes label { display:flex; align-items:center; gap:7px; }
+.grade-checkboxes input { width:auto; min-height:auto; }
+.student-name-button { border:0; background:transparent; color:#176b45; font-weight:800; cursor:pointer; }
