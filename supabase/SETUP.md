@@ -6,7 +6,7 @@
 
 1. افتح مشروع Supabase ثم **SQL Editor → New query**.
 2. انسخ محتوى `schema.sql` كاملًا ونفّذه.
-3. بعد `schema.sql`، نفّذ `migrations/20261107140000_school_manager_access_scope.sql` من SQL Editor. يضيف هذا الترحيل إدارة مدير المدرسة، والحقول المسندة، وتقييد تقارير RLS بالصفوف. عند تحديث مشروع قائم، شغّل كل الترحيلات التي لم تُطبّق بترتيبها الزمني.
+3. عند تحديث مشروع قائم، نفّذ الترحيلات التي لم تُطبّق بترتيبها الزمني من مجلد `migrations`. يتضمن `20261201000000_add_attempt_duration_seconds.sql` إضافة مدة الاختبار إلى `assessment_attempts`، وهي مطلوبة لتحميل تقارير لوحة المعلم.
 4. من **Authentication → Providers → Email** فعّل البريد الإلكتروني. يلزم إعداد SMTP موثوق إذا أردت وصول دعوات المعلمين إلى بريدهم.
 5. من **Authentication → URL Configuration** أضف عنوان الموقع المنشور إلى Site URL وRedirect URLs؛ مثل `https://OWNER.github.io/REPOSITORY/`.
 
