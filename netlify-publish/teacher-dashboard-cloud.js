@@ -88,8 +88,8 @@ function processStepsSummary(steps = []) {
 }
 
 function setPanel(panelName) {
-    const panel = document.querySelector(`#panel-${CSS.escape(panelName)}`);
-    if (!panel || !canAccessPanel(panelName)) return;
+    const panel = document.querySelector(`#panel-${panelName}`);
+    if (!panel) return;
     document.querySelectorAll('.dashboard-tab').forEach((button) => {
         const active = button.dataset.panel === panelName;
         button.classList.toggle('active', active);
@@ -99,6 +99,12 @@ function setPanel(panelName) {
         panel.classList.toggle('active', panel.id === `panel-${panelName}`);
     });
 }
+
+document.addEventListener('click', (event) => {
+    const tab = event.target.closest('.dashboard-tab');
+    if (!tab) return;
+    setPanel(tab.dataset.panel);
+});
 
 function can(permission) {
     if (profile.role === 'owner') return true;
