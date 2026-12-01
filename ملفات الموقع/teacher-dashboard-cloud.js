@@ -364,6 +364,7 @@ function renderTeachers() {
             <button type="button" class="secondary-button" data-toggle-teacher="${teacher.id}" data-active="${teacher.active}" ${teacher.invitation_accepted && (profile.role === 'owner' || teacher.role === 'teacher') ? '' : 'disabled'}>
                 ${!teacher.invitation_accepted ? 'بانتظار قبول الدعوة' : teacher.active ? 'إيقاف الحساب' : 'تفعيل الحساب'}
             </button>
+            ${profile.role === 'owner' || (profile.permissions?.includes('manage_teachers') && teacher.role === 'teacher') ? `<button type="button" class="danger-button" data-delete-teacher="${escapeHtml(teacher.id)}">حذف الحساب</button>` : ''}
             ${teacher.invitation_accepted ? `<button type="button" class="secondary-button" data-reset-teacher-password="${teacher.id}">إرسال رابط إعادة تعيين كلمة المرور</button>` : ''}
             </article>`).join('')
         : '<p class="empty-state">لا توجد حسابات معلمين.</p>';
@@ -807,6 +808,24 @@ document.querySelector('#teacher-list').addEventListener('click', async (event) 
             showStatus(`تعذر إرسال رابط إعادة تعيين كلمة المرور: ${error.message}`, true);
         } finally {
             resetButton.disabled = false;
+        }
+        return;
+    }
+
+    const deleteButton = event.target.closest('[data-delete-teacher]');
+    if (deleteButton) {
+        const teacher = teachers.find((item) => item.id === deleteButton.dataset.deleteTeacher);
+        if (!teacher) return;
+        if (!confirm(`حذف حساب ${teacher.display_name || teacher.email} نهائيًا؟ سيحذف حساب الدخول وسجل الصلاحيات المرتبط به.`)) return;
+        deleteButton.disabled = true;
+        try {
+            await backend.deleteTeacher(teacher.id);
+            teachers = validRows(await backend.loadTeachers(), 'حسابات المعلمين');
+            renderTeachers();
+            showStatus('تم حذف حساب المعلم نهائيًا.');
+        } catch (error) {
+            showStatus(`تعذر حذف حساب المعلم: ${error.message}`, true);
+            deleteButton.disabled = false;
         }
         return;
     }

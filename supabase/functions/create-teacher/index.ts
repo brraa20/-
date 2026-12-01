@@ -86,6 +86,8 @@ Deno.serve(async (request) => {
   }
 
   let input: {
+    action?: string;
+    userId?: string;
     email?: string;
     displayName?: string;
     role?: string;
@@ -99,6 +101,39 @@ Deno.serve(async (request) => {
     input = await request.json();
   } catch {
     return response({ error: "Invalid JSON request." }, 400);
+  }
+
+  if (input.action === "delete") {
+    if (!input.userId || typeof input.userId !== "string") {
+      return response({ error: "Teacher account ID is required." }, 400);
+    }
+    const { data: targetProfile, error: targetError } = await adminClient
+      .from("profiles")
+      .select("id, role, school_name")
+      .eq("id", input.userId)
+      .maybeSingle();
+    if (targetError) {
+      console.error("Could not verify the target teacher account.", targetError);
+      return response({ error: "Could not verify the target account." }, 500);
+    }
+    if (!targetProfile || targetProfile.role === "owner") {
+      return response({ error: "This account cannot be deleted." }, 403);
+    }
+    if (isSchoolManager && profile) {
+      if (
+        targetProfile.role !== "teacher" ||
+        !profile.school_name.trim() ||
+        targetProfile.school_name?.trim().toLocaleLowerCase() !== profile.school_name.trim().toLocaleLowerCase()
+      ) {
+        return response({ error: "You can only delete teachers from your own school." }, 403);
+      }
+    }
+    const { error: deleteError } = await adminClient.auth.admin.deleteUser(input.userId);
+    if (deleteError) {
+      console.error("Could not delete the teacher account.", deleteError);
+      return response({ error: "Could not delete the teacher account." }, 500);
+    }
+    return response({ deleted: true });
   }
 
   const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";

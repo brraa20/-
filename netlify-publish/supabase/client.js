@@ -192,6 +192,28 @@
                 }
             }
             throw new Error(message);
+        },
+
+        async deleteTeacher(userId) {
+            const supabase = this.requireClient();
+            const { data, error } = await supabase.functions.invoke('create-teacher', {
+                body: { action: 'delete', userId }
+            });
+            if (!error) return data;
+
+            let message = error.message;
+            if (error.context instanceof Response) {
+                const responseText = await error.context.clone().text();
+                if (responseText) {
+                    try {
+                        const responseBody = JSON.parse(responseText);
+                        if (typeof responseBody.error === 'string') message = responseBody.error;
+                    } catch {
+                        message = `${message}: ${responseText.slice(0, 240)}`;
+                    }
+                }
+            }
+            throw new Error(message);
         }
     });
 })();
