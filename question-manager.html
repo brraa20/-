@@ -144,6 +144,26 @@
     <script src="supabase/config.js"></script>
     <script src="supabase/client.js"></script>
     <script src="ملفات الموقع/assessment-data.js"></script>
-    <script src="ملفات الموقع/teacher-dashboard-cloud.js?v=20261201-11"></script>
+    <script src="ملفات الموقع/teacher-dashboard-cloud.js?v=20261201-12"></script>
+    <script>
+        (() => {
+            const tabs = Array.from(document.querySelectorAll('.dashboard-tab'));
+            const panels = Array.from(document.querySelectorAll('.dashboard-panel'));
+            function activatePanel(panelName) {
+                tabs.forEach((tab) => {
+                    const active = tab.dataset.panel === panelName;
+                    tab.classList.toggle('active', active);
+                    tab.setAttribute('aria-pressed', String(active));
+                });
+                panels.forEach((panel) => panel.classList.toggle('active', panel.id === `panel-${panelName}`));
+            }
+            tabs.forEach((tab) => tab.addEventListener('click', (event) => {
+                event.preventDefault();
+                activatePanel(tab.dataset.panel);
+            }));
+            const activeTab = tabs.find((tab) => tab.classList.contains('active'));
+            activatePanel(activeTab?.dataset.panel || 'reports');
+        })();
+    </script>
 </body>
 </html>
