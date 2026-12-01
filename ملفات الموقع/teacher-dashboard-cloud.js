@@ -138,8 +138,68 @@ function normalizeInterventionContent(value) {
     return normalized.length ? normalized : null;
 }
 
+function normalizeQuestionContent(value) {
+    if (!value || !Array.isArray(value.rows)) return null;
+
+    const result = { diagnostic: [], intervention: [], final: [] };
+    const skillIds = [
+        ['الفهم الحرفي', 'literal'],
+        ['الفهم الاستدلالي', 'inferential'],
+        ['المعنى السياقي', 'vocab'],
+        ['المفردات', 'vocab'],
+        ['بنية النص', 'structure'],
+        ['التفكير الناقد', 'critical']
+    ];
+
+    value.rows.forEach((row) => {
+        if (!row || typeof row !== 'object' || Array.isArray(row)) return;
+        if (String(row['النوع'] || '').trim() !== 'سؤال') return;
+
+        const text = String(row['المحتوى'] || '').trim();
+        const choices = ['الخيار 1', 'الخيار 2', 'الخيار 3', 'الخيار 4']
+            .map((key) => String(row[key] || '').trim())
+            .filter(Boolean);
+        if (!text || choices.length !== 4) return;
+
+        const skillLabel = String(row['المهارة'] || '').trim();
+        const skill = skillIds.find(([label]) => skillLabel.includes(label))?.[1]
+            || 'literal';
+        const answer = Number.parseInt(String(row['رقم الإجابة (0-3)'] || '0'), 10);
+        if (!Number.isInteger(answer) || answer < 0 || answer > 3) return;
+
+        const difficultyValue = Number.parseInt(String(row['مستوى الصعوبة'] || '1'), 10);
+        const difficulty = Number.isInteger(difficultyValue) && difficultyValue >= 1 && difficultyValue <= 3
+            ? difficultyValue
+            : 1;
+        const section = String(row['القسم'] || '').trim();
+        const stage = section.includes('نهائي') || section.includes('شامل') || section.includes('إعادة')
+            ? 'final'
+            : section.includes('تدخل') || section.includes('تطبيق')
+                ? 'intervention'
+                : 'diagnostic';
+
+        result[stage].push({
+            skill,
+            difficulty,
+            text,
+            choices,
+            answer,
+            explanation: String(row['التوضيح'] || '').trim(),
+            passage: String(row['نص القراءة'] || '').trim()
+        });
+    });
+
+    return ['diagnostic', 'intervention', 'final'].some((stage) => result[stage].length)
+        ? result
+        : null;
+}
+
 async function loadContentOrDefault(key, fallback, isValid = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)) {
     const saved = await backend.loadContent(key);
+    if (key === 'questions') {
+        const normalized = normalizeQuestionContent(saved);
+        if (normalized) return normalized;
+    }
     if (key === 'interventions') {
         const normalized = normalizeInterventionContent(saved);
         if (normalized) return normalized;
