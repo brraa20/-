@@ -198,6 +198,7 @@ create index if not exists assessment_attempts_name_grade_idx
 
 create table if not exists public.support_tickets (
     ticket_code uuid primary key default gen_random_uuid(),
+    ticket_number integer,
     request_type text not null check (request_type in ('مشكلة', 'مقترح', 'استفسار')),
     full_name text not null check (char_length(btrim(full_name)) between 1 and 120),
     subject text not null check (char_length(btrim(subject)) between 1 and 200),
@@ -384,6 +385,7 @@ set search_path = public, pg_temp
 as $$
 declare
     new_ticket_code uuid;
+    new_ticket_number integer;
 begin
     if p_request_type not in ('مشكلة', 'مقترح', 'استفسار')
        or char_length(btrim(p_full_name)) not between 1 and 120
@@ -392,14 +394,20 @@ begin
         raise exception 'بيانات طلب الدعم غير صالحة.';
     end if;
 
-    insert into public.support_tickets (request_type, full_name, subject, details)
-    values (p_request_type, btrim(p_full_name), btrim(p_subject), btrim(p_details))
+    new_ticket_number := public.next_support_ticket_number();
+    insert into public.support_tickets (
+        ticket_number, request_type, full_name, subject, details
+    )
+    values (
+        new_ticket_number, p_request_type, btrim(p_full_name),
+        btrim(p_subject), btrim(p_details)
+    )
     returning ticket_code into new_ticket_code;
-    return new_ticket_code;
+    return new_ticket_number;
 end;
 $$;
 
-create or replace function public.track_support_ticket(p_ticket_code uuid)
+create or replace function public.track_support_ticket(p_ticket_number integer)
 returns jsonb
 language sql
 stable
@@ -407,12 +415,12 @@ security definer
 set search_path = public, pg_temp
 as $$
     select jsonb_build_object(
-        'number', ticket_code,
+        'number', ticket_number,
         'status', status,
         'reply', reply
     )
     from public.support_tickets
-    where ticket_code = p_ticket_code;
+    where ticket_number = p_ticket_number;
 $$;
 
 create or replace function public.update_my_display_name(p_display_name text)
@@ -434,8 +442,8 @@ end;
 $$;
 
 revoke all on function public.submit_support_ticket(text, text, text, text) from public;
-revoke all on function public.track_support_ticket(uuid) from public;
+revoke all on function public.track_support_ticket(integer) from public;
 revoke all on function public.update_my_display_name(text) from public;
 grant execute on function public.submit_support_ticket(text, text, text, text) to anon, authenticated;
-grant execute on function public.track_support_ticket(uuid) to anon, authenticated;
+grant execute on function public.track_support_ticket(integer) to anon, authenticated;
 grant execute on function public.update_my_display_name(text) to authenticated;

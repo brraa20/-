@@ -31,7 +31,7 @@ form.addEventListener('submit', async (event) => {
     submitButton.disabled = true;
     try {
         const code = await window.TalalaBackend.createTicket(ticket);
-        const ticketNumber = `TL-${code}`;
+        const ticketNumber = `TL-${String(code).padStart(5, '0')}`;
         ticketResult.classList.remove('hidden');
         showSupportMessage(ticketResult, `تم حفظ طلبك في قاعدة البيانات. رقم المتابعة: ${ticketNumber}`);
         document.querySelector('#ticket-input').value = ticketNumber;
@@ -47,8 +47,8 @@ form.addEventListener('submit', async (event) => {
 
 async function trackTicket(ticketNumber) {
     const code = ticketNumber.trim().toUpperCase().replace(/^TL-/, '');
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code)) {
-        showSupportMessage(trackResult, 'أدخل رقم التذكرة كاملًا كما ظهر عند الإرسال.', true);
+    if (!/^[0-9]{5}$/.test(code)) {
+        showSupportMessage(trackResult, 'أدخل رقم التذكرة المكوّن من خمسة أرقام كما ظهر عند الإرسال.', true);
         return;
     }
 

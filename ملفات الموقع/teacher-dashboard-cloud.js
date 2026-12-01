@@ -460,7 +460,7 @@ function renderSupport() {
         <article class="data-card" data-ticket="${ticket.ticket_code}">
             <div class="card-title-row"><div><strong>${escapeHtml(ticket.full_name)}</strong>
                 <div class="meta-row"><span class="meta-tag">${escapeHtml(ticket.request_type)}</span>
-                <span class="meta-tag">TL-${escapeHtml(ticket.ticket_code)}</span></div></div>
+                <span class="meta-tag">TL-${escapeHtml(String(ticket.ticket_number ?? ticket.ticket_code).padStart(5, '0'))}</span></div></div>
                 <select class="status-select" data-support-status>
                     ${['ط¨ط§ظ†طھط¸ط§ط± ط§ظ„ط±ط¯', 'ظ‚ظٹط¯ ط§ظ„ظ…ط¹ط§ظ„ط¬ط©', 'طھظ… ط§ظ„ط±ط¯'].map((status) =>
                         `<option${ticket.status === status ? ' selected' : ''}>${status}</option>`).join('')}
@@ -468,7 +468,7 @@ function renderSupport() {
             </div>
             <p><strong>${escapeHtml(ticket.subject)}</strong></p><p>${escapeHtml(ticket.details)}</p>
             <textarea class="reply-area" data-support-reply placeholder="ط±ط¯ ط§ظ„ط¯ط¹ظ…">${escapeHtml(ticket.reply)}</textarea>
-            <div class="card-actions"><button type="button" class="primary-button" data-save-support>ط­ظپط¸ ط§ظ„ط±ط¯</button>
+            <div class="card-actions"><button type="button" class="primary-button" data-save-support>إرسال الرد</button>
             <button type="button" class="danger-button" data-delete-support>ط­ط°ظپ</button></div>
         </article>`).join('') : '<p class="empty-state">ظ„ط§ طھظˆط¬ط¯ ط·ظ„ط¨ط§طھ ط¯ط¹ظ….</p>';
 }
@@ -861,14 +861,15 @@ document.querySelector('#support-tickets').addEventListener('click', async (even
     const ticketCode = card.dataset.ticket;
     try {
         if (event.target.closest('[data-save-support]')) {
-            await backend.updateTicket(
-                ticketCode,
-                card.querySelector('[data-support-status]').value,
-                card.querySelector('[data-support-reply]').value.trim()
-            );
+            const reply = card.querySelector('[data-support-reply]').value.trim();
+            if (!reply) {
+                showStatus('اكتب رد الدعم قبل الإرسال.', true);
+                return;
+            }
+            await backend.updateTicket(ticketCode, 'تم الرد', reply);
             tickets = validRows(await backend.loadTickets(), 'ط·ظ„ط¨ط§طھ ط§ظ„ط¯ط¹ظ…');
             renderSupport();
-            showStatus('طھظ… ط­ظپط¸ ط±ط¯ ط§ظ„ط¯ط¹ظ….');
+            showStatus('تم إرسال الرد وتم تحديث حالة التذكرة إلى تم الرد.');
         } else if (event.target.closest('[data-delete-support]') && confirm('ط­ط°ظپ طھط°ظƒط±ط© ط§ظ„ط¯ط¹ظ… ظ†ظ‡ط§ط¦ظٹظ‹ط§طں')) {
             await backend.deleteTicket(ticketCode);
             tickets = validRows(await backend.loadTickets(), 'ط·ظ„ط¨ط§طھ ط§ظ„ط¯ط¹ظ…');

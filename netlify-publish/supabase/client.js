@@ -150,14 +150,14 @@
 
         async trackTicket(ticketCode) {
             const supabase = this.requireClient();
-            return await check(supabase.rpc('track_support_ticket', { p_ticket_code: ticketCode }));
+            return await check(supabase.rpc('track_support_ticket', { p_ticket_number: ticketCode }));
         },
 
         async loadTickets() {
             const supabase = this.requireClient();
             return await check(supabase
                 .from('support_tickets')
-                .select('ticket_code, request_type, full_name, subject, details, status, reply, created_at')
+                .select('ticket_code, ticket_number, request_type, full_name, subject, details, status, reply, created_at')
                 .order('created_at', { ascending: false }));
         },
 
