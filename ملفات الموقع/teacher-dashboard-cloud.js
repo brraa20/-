@@ -457,8 +457,14 @@ async function initialize() {
         && ['diagnostic', 'intervention', 'final'].every((stage) => Array.isArray(value[stage])
             && value[stage].every((question) => question && typeof question.text === 'string' && Array.isArray(question.choices))));
     if (can('interventions')) {
-        interventions = await loadContentOrDefault('interventions', interventions, (value) =>
-            Array.isArray(value) && value.every((item) => item && typeof item === 'object' && !Array.isArray(item)));
+        interventions = await loadContentOrDefault('interventions', interventions, (value) => {
+            if (!Array.isArray(value)) return false;
+            return value.every((item) =>
+                item && typeof item === 'object' && !Array.isArray(item)
+                && typeof item.skill === 'string'
+                && typeof item.title === 'string'
+                && typeof item.content === 'string');
+        });
     }
     if (profile.role === 'owner') {
         settings = await loadContentOrDefault('settings', settings);
